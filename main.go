@@ -113,7 +113,22 @@ func fixCmd(args []string) {
 			}
 		}
 		if best == nil {
-			fail("No working VPN/proxy client found on known ports.\nStart Hiddify / v2rayN / NekoRay / Clash, or pass --proxy http://127.0.0.1:PORT")
+			// Say what we did find and why it can't be used. "Nothing found" while Hiddify is open is misleading.
+			for _, lp := range found {
+				switch {
+				case lp.Broken:
+					fmt.Fprintf(os.Stderr, "%s %s is running on port %d, but nothing gets through it (%s).\n  Its servers aren't answering. In the client, run a server test, switch server or update the subscription.\n",
+						ui.Red(ui.IconFail), lp.App, lp.Port, lp.Failure)
+				case lp.Exit.Err != nil:
+					fmt.Fprintf(os.Stderr, "%s %s on port %d: couldn't identify its exit (%v).\n", ui.Red(ui.IconFail), lp.App, lp.Port, lp.Exit.Err)
+				case lp.Exit.Iran():
+					fmt.Fprintf(os.Stderr, "%s %s on port %d exits from Iran (%s), so it won't help.\n", ui.Red(ui.IconFail), lp.App, lp.Port, lp.Exit.Provider())
+				}
+			}
+			if len(found) == 0 {
+				fail("No VPN/proxy client is listening on known ports.\nConnect Hiddify / v2rayN / NekoRay / Clash, or pass --proxy http://127.0.0.1:PORT")
+			}
+			fail("No usable proxy, so nothing was changed.")
 		}
 		if direct.Err == nil && !direct.Iran() && !*force {
 			fmt.Printf("Your connection already exits from %s (%s), so tools don't need a proxy.\n", direct.Country, direct.Provider())
