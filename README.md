@@ -9,17 +9,17 @@
 </div>
 
 ```
-$ no403 up
+$ no403
 ✔ VPN client found on 127.0.0.1:12334
 ✔ WARP is up: Google now sees 2a09:bac5:2809:1c82::2d7:4c (DE, Cloudflare)
 ✔ system proxy → 127.0.0.1:12335 (browsers, desktop apps)
-✔ new terminals, git, gradle → 127.0.0.1:12335
+✔ new terminals, editors, git, gradle → 127.0.0.1:12335
 
 Ready.  Google (Gemini, AI Studio, Play Console...) via WARP, everything else via 127.0.0.1:12334.
 Keep this running. Ctrl+C puts everything back.
 ```
 
-**یه دستور.** هیدیفای رو روشن کن، `no403 up` رو بزن، و مرورگر، ترمینال، git و Gradle همه کار می‌کنن. Gemini هم دیگه «کشورت پشتیبانی نمیشه» نمیده. با Ctrl+C همه‌چیز برمی‌گرده.
+**یه دستور.** هیدیفای رو روشن کن، `no403` رو بزن، و مرورگر، ترمینال، git و Gradle همه کار می‌کنن. Gemini هم دیگه «کشورت پشتیبانی نمیشه» نمیده. با Ctrl+C همه‌چیز برمی‌گرده.
 
 ```
 $ no403 doctor
@@ -98,36 +98,67 @@ no403 همه‌ی این‌ها رو **با یه دستور و در چند ثا�
 - فقط سرویس‌هایی که بلاک می‌کنن از WARP میرن. با `--domain` می‌تونی دامنه اضافه کنی و با `--all` همه‌ی ترافیک رو بفرستی
 - یه حساب رایگان WARP می‌سازه و توی پوشه‌ی تنظیمات نگهش می‌داره
 
-## نصب
+## شروع سریع
 
-**لینوکس و مک:**
+**۱. نصب (فقط یه بار)**
+
+لینوکس و مک، توی ترمینال:
 ```bash
 curl -fsSL https://github.com/AysanZ/no403/raw/main/install.sh | sh
 ```
-فایل رو توی `~/.local/bin` میذاره، sudo نمی‌خواد، و قبل از نصب checksum رو چک می‌کنه.
+ویندوز، توی PowerShell:
+```powershell
+irm https://github.com/AysanZ/no403/raw/main/install.ps1 | iex
+```
+یه فایل تکه که نه sudo یا admin می‌خواد، نه npm یا پایتون (که ممکنه خودشون از ایران کار نکنن). قبل از نصب هم checksum رو چک می‌کنه. با Go هم میشه: `go install github.com/AysanZ/no403@latest`
 
-**ویندوز:** فایل zip رو از [Releases](https://github.com/AysanZ/no403/releases) دانلود کن.
+**۲. هر بار که می‌خوای کار کنی**
+1. VPNت رو وصل کن (هیدیفای، v2rayN، NekoRay، Clash...)
+2. بزن:
+   ```bash
+   no403
+   ```
+3. وقتی **Ready** رو دیدی، مرورگر، Gemini، ترمینال، npm، git و Gradle همه کار می‌کنن. ویرایشگرهایی که از قبل باز بودن (VS Code، Cursor) رو یه بار ببند و دوباره باز کن.
+4. کارت که تموم شد **Ctrl+C** بزن تا همه‌چیز به حالت قبل برگرده.
 
-**با Go:** `go install github.com/AysanZ/no403@latest`
+**۳. اگه چیزی کار نکرد**
+```bash
+no403 doctor
+```
+دقیق میگه مشکل کجاست و چی کار کنی. اگه باز حل نشد، خروجیش رو توی یه [issue](https://github.com/AysanZ/no403/issues) بذار.
 
- یه فایل تکه و به npm یا پایتون وابسته نیست، چون ممکنه خودشون کار نکنن.
+### روی چه سیستم‌هایی کار می‌کنه
+| | لینوکس (GNOME، Cinnamon) | ویندوز | مک |
+|---|---|---|---|
+| ترمینال، git، Gradle | ✅ | ✅ | ✅ |
+| مرورگر و برنامه‌ها (پروکسی سیستم) | ✅ | ✅ | ❌ دستی: `127.0.0.1:12335` |
+| WARP برای Gemini و گوگل | ✅ | ✅ | ✅ |
+| تست‌شده از ایران | ✅ | ⏳ | ⏳ |
 
-## استفاده
+لینوکس با KDE هم فعلاً مثل مک‌ـه: پروکسی سیستم رو دستی تنظیم کن.
+
+## همه‌ی دستورها
 
 ```bash
 no403                        # همه‌چیز رو درست کن (تا Ctrl+C)، همون no403 up
+no403 down                   # اگه up درست بسته نشد (کرش، قطع برق)
 no403 run code               # VS Code (یا هر برنامه‌ای) رو با پروکسی باز کن
-no403 down                   # اگه up درست بسته نشد
 no403 doctor                 # چی خرابه و چرا
 no403 doctor --port 7777     # کلاینتت روی پورت غیرمعمولیه
-no403 fix                    # درستش کن
-no403 fix --dry-run          # فقط نشون بده چی تغییر می‌کنه
-eval "$(no403 env)"          # اعمال روی همین ترمینال
-no403 restore                # برگرد به حالت قبل
+no403 up --via http://127.0.0.1:7777   # کلاینتت رو خودت مشخص کن
 
-no403 warp                   # Gemini از طریق WARP (تا Ctrl+C روشنه)
-no403 fix --proxy http://127.0.0.1:12335   # ابزارها رو به WARP وصل کن
+no403 fix                    # فقط ترمینال، git و Gradle، که بعد از بستن هم بمونه
+no403 fix --dry-run          # فقط نشون بده چی تغییر می‌کنه
+eval "$(no403 env)"          # اعمال روی همین ترمینال (لینوکس و مک)
+no403 restore                # برگردوندن fix
+
+no403 warp                   # فقط پروکسی WARP روی :12335، بدون دست زدن به تنظیمات
 ```
+
+## برنامه‌هایی که پروکسی سیستم رو نمی‌خونن
+
+بعضی برنامه‌ها، مثل **Telegram Desktop** روی لینوکس، پروکسی سیستم رو نمی‌خونن و باید توی تنظیمات خودشون پروکسی بدی. برای Telegram:
+**Settings ← Advanced ← Connection type ← Use custom proxy**، نوع **SOCKS5**، سرور `127.0.0.1` و پورت کلاینت VPNت (هیدیفای: `12334`).
 
 ## Claude Code از ایران
 
@@ -163,12 +194,13 @@ no403 run code
 
 - [x] `no403 warp`: زنجیره‌ی WARP برای IPهای دیتاسنتری
 - [x] `no403 up`: یه دستور برای مرورگر، ترمینال، git و Gradle، با برگشت امن
-- [ ] پروکسی سیستم روی KDE، مک و ویندوز (فعلاً GNOME و Cinnamon)
+- [x] پروکسی سیستم روی ویندوز
+- [ ] پروکسی سیستم روی مک و KDE
 - [ ] `no403 up` به‌صورت سرویس پس‌زمینه، که با روشن شدن سیستم خودش اجرا بشه
-- [ ] توضیح اینکه ترمینال‌هایی که قبل از وصل شدن VPN باز شدن، پروکسی رو نمی‌بینن (رفتار GNOME)
+- [x] هشدار برای ویرایشگرهایی که قبل از no403 باز شدن، و `no403 run`
 - [ ] میرورهای داخلی برای Docker، npm، PyPI و Go، با تست زنده و انتخاب سریع‌ترین
 - [ ] تنظیم Docker daemon با `--docker` (با اجازه‌ی صریح sudo)
-- [ ] پشتیبانی کامل از ویندوز (PowerShell و متغیرهای کاربر)
+- [x] ویندوز: نصب با PowerShell و متغیرهای محیطی کاربر
 - [ ] خروجی `--json` برای اسکریپت‌ها
 - [ ] رابط فارسی
 
@@ -184,12 +216,19 @@ no403 برای شناسایی IP فقط به `cloudflare.com/cdn-cgi/trace` و `
 
 - `doctor` reports your IPv4 and IPv6 exits separately (country, ASN, datacenter or WARP), IPv6 leaks, DNS filtering, local VPN clients (Hiddify, v2rayN, NekoRay, Clash and others, each verified with real traffic), and which tools use them. It tests 12 developer and AI services both directly and through the proxy, then explains each failure.
 - `fix` points your shell, git and Gradle at the detected client, and prints the Docker daemon commands. `restore` undoes all of it exactly.
-- `up` does it all in one command: WARP for Google, system proxy for browsers (GNOME/Cinnamon), and shell, git and Gradle. Ctrl+C restores everything. If it's killed, `down` (or the next `up`) restores the saved settings, and turns the system proxy off if the VPN client is gone too, so the machine is never left pointing at a dead port.
+- `up` (or just `no403`) does it all in one command: WARP for Google, system proxy for browsers (Windows, GNOME/Cinnamon), and shell, git and Gradle. Ctrl+C restores everything. If it's killed, `down` (or the next `up`) restores the saved settings, and turns the system proxy off if the VPN client is gone too, so the machine is never left pointing at a dead port.
 - `run CMD` starts any program with the proxy set, e.g. `no403 run code`.
 - `warp` runs Cloudflare WARP (userspace WireGuard, no root) *inside* your VPN client through SOCKS5 UDP, and serves a local proxy that sends only blocking services (Gemini by default) through it. A datacenter exit IP stops being a problem.
 - It's a single static Go binary with no runtime dependencies.
 
-Install on Linux or macOS with `curl -fsSL https://github.com/AysanZ/no403/raw/main/install.sh | sh` (no sudo, checksum verified). On Windows, take the zip from Releases. Or use `go install github.com/AysanZ/no403@latest`. Then run `no403`.
+**Quick start.** Install once:
+- Linux / macOS: `curl -fsSL https://github.com/AysanZ/no403/raw/main/install.sh | sh`
+- Windows (PowerShell): `irm https://github.com/AysanZ/no403/raw/main/install.ps1 | iex`
+- Or: `go install github.com/AysanZ/no403@latest`
+
+No sudo or admin, and the checksum is verified. Then connect your VPN client, run `no403`, wait for **Ready**, and press Ctrl+C when you're done. If something still fails, `no403 doctor` says why.
+
+The system proxy is set automatically on Windows and on Linux with GNOME or Cinnamon. On macOS and KDE, point it at `127.0.0.1:12335` by hand. Terminal tools, git, Gradle and WARP work everywhere. On Windows, `fix` also sets `HTTP_PROXY`/`HTTPS_PROXY` in the user environment, so new terminals and editors pick it up, and restores the old values afterwards.
 
 ### Claude Code from Iran
 

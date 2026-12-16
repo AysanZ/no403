@@ -27,6 +27,8 @@ type State struct {
 	GitSet     bool     `json:"git_set"`
 	BlockFiles []string `json:"block_files"` // files that received a marked block
 	OwnFiles   []string `json:"own_files"`   // files no403 created
+	// Windows: user environment variables no403 set, with their previous values (null: absent).
+	WinEnv map[string]*string `json:"win_env,omitempty"`
 }
 
 func configDir() string {
@@ -35,6 +37,14 @@ func configDir() string {
 }
 func statePath() string { return filepath.Join(configDir(), "state.json") }
 func home() string      { h, _ := os.UserHomeDir(); return h }
+
+func (s *State) save() error {
+	if err := os.MkdirAll(configDir(), 0o755); err != nil {
+		return err
+	}
+	b, _ := json.MarshalIndent(s, "", "  ")
+	return os.WriteFile(statePath(), b, 0o644)
+}
 
 func loadState() (*State, error) {
 	b, err := os.ReadFile(statePath())
@@ -123,6 +133,27 @@ func Apply(p *url.URL, dryRun bool) error {
 		step(true, "shell: fish")
 	}
 
+	// Windows: the user environment, read by every terminal and app started afterwards.
+	if runtime.GOOS == "windows" {
+		if !dryRun {
+			vals := map[string]string{"NO_PROXY": noProxy}
+			for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY"} {
+				vals[k] = p.String()
+			}
+			prev, ok, err := setUserEnv(vals)
+			s.WinEnv = prev
+			if err != nil {
+				s.save()
+				return fmt.Errorf("user environment: %w", err)
+			}
+			if ok {
+				step(true, "Windows: user environment  (new terminals, VS Code, npm, pip, claude)")
+			}
+		} else {
+			step(true, "Windows: user environment  (new terminals, VS Code, npm, pip, claude)")
+		}
+	}
+
 	// 2. git: reads env too, but GUI clients and IDEs launched from the desktop don't.
 	if _, err := exec.LookPath("git"); err == nil {
 		if !dryRun {
@@ -163,8 +194,7 @@ func Apply(p *url.URL, dryRun bool) error {
 	}
 
 	if !dryRun {
-		b, _ := json.MarshalIndent(s, "", "  ")
-		if err := os.WriteFile(statePath(), b, 0o644); err != nil {
+		if err := s.save(); err != nil {
 			return err
 		}
 	}
@@ -177,7 +207,11 @@ func Apply(p *url.URL, dryRun bool) error {
 		}
 	}
 
-	say("\nNew terminals are set. For this one, run:\n  %s\n", ui.Cyan(`eval "$(no403 env)"`))
+	if runtime.GOOS == "windows" {
+		say("\nNew terminals and apps are set. Close this terminal and open a new one.\n")
+	} else {
+		say("\nNew terminals are set. For this one, run:\n  %s\n", ui.Cyan(`eval "$(no403 env)"`))
+	}
 	say("Undo everything with: %s\n\n", ui.Cyan("no403 restore"))
 	return nil
 }
@@ -202,6 +236,14 @@ func Restore(verbose bool) error {
 	for _, f := range s.OwnFiles {
 		os.Remove(f)
 	}
+	if len(s.WinEnv) > 0 {
+		if err := restoreUserEnv(s.WinEnv); err != nil {
+			return err
+		}
+		if verbose {
+			fmt.Printf("  %s Windows user environment restored\n", ui.Green(ui.IconOK))
+		}
+	}
 	if s.GitSet {
 		if s.GitPrev != nil && *s.GitPrev != "" {
 			exec.Command("git", "config", "--global", "http.proxy", *s.GitPrev).Run()
@@ -218,7 +260,11 @@ func Restore(verbose bool) error {
 			fmt.Printf("  %s if you configured docker, remove it with:\n      %s\n", ui.Yellow(ui.IconWarn),
 				ui.Cyan("sudo rm /etc/systemd/system/docker.service.d/no403-proxy.conf && sudo systemctl daemon-reload && sudo systemctl restart docker"))
 		}
-		fmt.Printf("\nDone. In this terminal also run: %s\n\n", ui.Cyan(`eval "$(no403 env --unset)"`))
+		if runtime.GOOS == "windows" {
+			fmt.Println("\nDone. Open a new terminal to drop the proxy variables.")
+		} else {
+			fmt.Printf("\nDone. In this terminal also run: %s\n\n", ui.Cyan(`eval "$(no403 env --unset)"`))
+		}
 	}
 	return nil
 }

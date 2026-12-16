@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -246,10 +247,14 @@ func upCmd(args []string) {
 		cleanup()
 		fail(err.Error())
 	}
-	fmt.Printf("%s new terminals, git, gradle → %s\n", ui.Green(ui.IconOK), p.Host)
+	fmt.Printf("%s new terminals, editors, git, gradle → %s\n", ui.Green(ui.IconOK), p.Host)
 
 	fmt.Printf("\n%s  %s via WARP, everything else via %s.\n", ui.Bold(ui.Green("Ready.")), s.scope(), upstreamName(s.up))
-	fmt.Println("Reload open browser tabs. In terminals opened earlier, run:  " + ui.Cyan(`eval "$(no403 env)"`))
+	if runtime.GOOS == "windows" {
+		fmt.Println("Reload open browser tabs. Close and reopen terminals and editors (VS Code, Cursor...) that were already open.")
+	} else {
+		fmt.Println("Reload open browser tabs. In terminals opened earlier, run:  " + ui.Cyan(`eval "$(no403 env)"`))
+	}
 	if eds := staleEditors(port); len(eds) > 0 {
 		fmt.Printf("\n%s %s started before no403, so its AI tools (Claude Code, Copilot...) still go out directly and get 403.\n",
 			ui.Yellow("!"), strings.Join(eds, ", "))
