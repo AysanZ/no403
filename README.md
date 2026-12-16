@@ -121,6 +121,36 @@ rahyab warp                   # Gemini از طریق WARP (تا Ctrl+C روشن�
 rahyab fix --proxy http://127.0.0.1:12335   # ابزارها رو به WARP وصل کن
 ```
 
+## Claude Code از ایران
+
+اگه Claude Code (توی ترمینال یا VS Code) خطای زیر رو میده:
+```
+API Error: Request blocked before it reached Anthropic's API (HTTP 403)
+```
+یعنی درخواستت از IP ایران رسیده، معمولاً به این خاطر که VPN روشنه ولی Claude Code ازش استفاده نمی‌کنه. این مراحل رو به ترتیب انجام بده:
+
+**۱.** کلاینت VPN رو وصل کن. مثلاً هیدیفای رو روی حالت **System Proxy** بذار.
+
+**۲.** توی یه ترمینال بزن و صبر کن تا **Ready** رو نشون بده:
+```bash
+rahyab up
+```
+این ترمینال رو باز نگه دار.
+
+**۳.** VS Code رو **کامل ببند**، یعنی همه‌ی پنجره‌هاش رو. بستن یه پنجره کافی نیست.
+
+**۴.** یه **ترمینال جدید** باز کن و VS Code رو از همون‌جا اجرا کن:
+```bash
+code
+```
+اگه با Cursor کار می‌کنی، `cursor` رو بزن. اگه از Claude Code توی ترمینال استفاده می‌کنی، کافیه توی همین ترمینال جدید `claude` رو بزنی.
+
+**۵.** کارت که تموم شد، ویرایشگر رو ببند و توی ترمینال rahyab **Ctrl+C** بزن تا همه‌چیز به حالت قبل برگرده.
+
+**چرا باید ویرایشگر رو از ترمینال باز کنی؟** برنامه‌ها تنظیمات پروکسی رو فقط موقع اجرا شدن می‌گیرن. VS Code‌ای که از منو یا آیکون باز بشه، یا از قبل باز بوده باشه، پروکسی نداره. اون‌وقت Claude Code داخلش مستقیم از IP ایران وصل میشه و ۴۰۳ می‌گیره. `rahyab up` اگه ویرایشگری رو ببینه که قبل از خودش باز شده، بهت هشدار میده.
+
+**هنوز ۴۰۳ می‌گیری؟** توی یه ترمینال جدید `rahyab doctor` رو بزن و ردیف **Anthropic API** رو نگاه کن. اگه اون‌جا هم بلاک باشه، Anthropic IP سرور VPNت رو قبول نمی‌کنه و باید سرورت رو عوض کنی.
+
 ## نقشه‌ی راه
 
 - [x] `rahyab warp`: زنجیره‌ی WARP برای IPهای دیتاسنتری
@@ -149,5 +179,17 @@ rahyab fix --proxy http://127.0.0.1:12335   # ابزارها رو به WARP وص
 - `up` does it all in one command: WARP for Google, system proxy for browsers (GNOME/Cinnamon), and shell, git and Gradle. Ctrl+C restores everything. If it's killed, `down` (or the next `up`) restores the saved settings, and turns the system proxy off if the VPN client is gone too, so the machine is never left pointing at a dead port.
 - `warp` runs Cloudflare WARP (userspace WireGuard, no root) *inside* your VPN client through SOCKS5 UDP, and serves a local proxy that sends only blocking services (Gemini by default) through it. A datacenter exit IP stops being a problem.
 - It's a single static Go binary with no runtime dependencies.
+
+### Claude Code from Iran
+
+If Claude Code says `Request blocked before it reached Anthropic's API (HTTP 403)`, your VPN is probably on but Claude Code isn't using it. Do these in order:
+
+1. Connect your VPN client (for example Hiddify in System Proxy mode).
+2. Run `rahyab up` in a terminal, wait for **Ready**, and leave that terminal open.
+3. Quit VS Code completely, all windows.
+4. Open a new terminal and start the editor from there: `code` (or `cursor`). For the CLI, run `claude` in that terminal.
+5. When you're done, close the editor and press Ctrl+C in the rahyab terminal.
+
+Apps read proxy settings only when they start. An editor that was already open, or that you open from the app menu, has no proxy, so Claude Code inside it connects from your Iranian IP and gets 403. `rahyab up` warns you when it finds an editor that started before it did. Still getting 403? Run `rahyab doctor` in a new terminal and check the Anthropic API row: if it's blocked there too, Anthropic refuses your VPN server's IP and you need a different server.
 
 MIT licensed. PRs welcome, especially new services, client ports and mirrors.
