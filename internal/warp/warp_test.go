@@ -28,10 +28,10 @@ func TestRouterDomainMatch(t *testing.T) {
 		"generativelanguage.googleapis.com": true,
 		"GEMINI.google.com.":                true,
 		"www.cloudflare.com":                true,
-		"googleapis.com":                    false,
-		"evilgemini.google.com":             false,
+		"googleapis.com":                    true,
+		"notgoogle.com":                     false,
 		"registry.npmjs.org":                false,
-		"storage.googleapis.com":            false,
+		"storage.googleapis.com":            true,
 	} {
 		if got := r.viaWARP(host); got != want {
 			t.Errorf("%s: got %v want %v", host, got, want)

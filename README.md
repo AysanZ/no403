@@ -9,6 +9,19 @@
 </div>
 
 ```
+$ rahyab up
+✔ VPN client found on 127.0.0.1:12334
+✔ WARP is up: Google now sees 2a09:bac5:2809:1c82::2d7:4c (DE, Cloudflare)
+✔ system proxy → 127.0.0.1:12335 (browsers, desktop apps)
+✔ new terminals, git, gradle → 127.0.0.1:12335
+
+Ready.  Google (Gemini, AI Studio, Play Console...) via WARP, everything else via 127.0.0.1:12334.
+Keep this running. Ctrl+C puts everything back.
+```
+
+**یه دستور.** هیدیفای رو روشن کن، `rahyab up` رو بزن، و مرورگر، ترمینال، git و Gradle همه کار می‌کنن. Gemini هم دیگه «کشورت پشتیبانی نمیشه» نمیده. با Ctrl+C همه‌چیز برمی‌گرده.
+
+```
 $ rahyab doctor
 ```
 
@@ -53,6 +66,13 @@ Diagnosis
 
 ## چی کار می‌کنه
 
+**`rahyab up`: همه‌چیز با یه دستور**
+- هیدیفای (یا v2rayN، NekoRay، Clash) رو پیدا می‌کنه
+- WARP رو **داخل** اون بالا میاره و همه‌ی سرویس‌های گوگل رو ازش می‌فرسته (Gemini، AI Studio، Play Console، Firebase، Google Maven)
+- **پروکسی سیستم** رو برای مرورگر و برنامه‌ها، و ترمینال، git و Gradle رو تنظیم می‌کنه
+- اگه هیدیفای پروکسی سیستم رو عوض کنه، برش می‌گردونه
+- با Ctrl+C همه‌چیز دقیقاً برمی‌گرده. اگه یهو بسته بشه (قطع برق، کرش)، `rahyab down` یا اجرای بعدی `up` برش می‌گردونه، و اگه کلاینت VPN هم بسته شده باشه، پروکسی سیستم رو خاموش می‌کنه که اینترنت قطع نمونه
+
 **`rahyab doctor`: تشخیص**
 - IP خروجی IPv4 و IPv6 **جداگانه**: کشور، شرکت، دیتاسنتری یا نه، WARP یا نه
 - نشتی IPv6 و DNS فیلترشده
@@ -88,6 +108,8 @@ go install github.com/AysanZ/rahyab@latest
 ## استفاده
 
 ```bash
+rahyab up                     # همه‌چیز رو درست کن (تا Ctrl+C)
+rahyab down                   # اگه up درست بسته نشد
 rahyab doctor                 # چی خرابه و چرا
 rahyab doctor --port 7777     # کلاینتت روی پورت غیرمعمولیه
 rahyab fix                    # درستش کن
@@ -102,7 +124,9 @@ rahyab fix --proxy http://127.0.0.1:12335   # ابزارها رو به WARP وص
 ## نقشه‌ی راه
 
 - [x] `rahyab warp`: زنجیره‌ی WARP برای IPهای دیتاسنتری
-- [ ] `rahyab warp` به‌صورت سرویس پس‌زمینه، که با روشن شدن سیستم خودش اجرا بشه
+- [x] `rahyab up`: یه دستور برای مرورگر، ترمینال، git و Gradle، با برگشت امن
+- [ ] پروکسی سیستم روی KDE، مک و ویندوز (فعلاً GNOME و Cinnamon)
+- [ ] `rahyab up` به‌صورت سرویس پس‌زمینه، که با روشن شدن سیستم خودش اجرا بشه
 - [ ] توضیح اینکه ترمینال‌هایی که قبل از وصل شدن VPN باز شدن، پروکسی رو نمی‌بینن (رفتار GNOME)
 - [ ] میرورهای داخلی برای Docker، npm، PyPI و Go، با تست زنده و انتخاب سریع‌ترین
 - [ ] تنظیم Docker daemon با `--docker` (با اجازه‌ی صریح sudo)
@@ -122,6 +146,7 @@ rahyab fix --proxy http://127.0.0.1:12335   # ابزارها رو به WARP وص
 
 - `doctor` reports your IPv4 and IPv6 exits separately (country, ASN, datacenter or WARP), IPv6 leaks, DNS filtering, local VPN clients (Hiddify, v2rayN, NekoRay, Clash and others, each verified with real traffic), and which tools use them. It tests 12 developer and AI services both directly and through the proxy, then explains each failure.
 - `fix` points your shell, git and Gradle at the detected client, and prints the Docker daemon commands. `restore` undoes all of it exactly.
+- `up` does it all in one command: WARP for Google, system proxy for browsers (GNOME/Cinnamon), and shell, git and Gradle. Ctrl+C restores everything. If it's killed, `down` (or the next `up`) restores the saved settings, and turns the system proxy off if the VPN client is gone too, so the machine is never left pointing at a dead port.
 - `warp` runs Cloudflare WARP (userspace WireGuard, no root) *inside* your VPN client through SOCKS5 UDP, and serves a local proxy that sends only blocking services (Gemini by default) through it. A datacenter exit IP stops being a problem.
 - It's a single static Go binary with no runtime dependencies.
 

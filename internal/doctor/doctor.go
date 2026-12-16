@@ -136,7 +136,8 @@ func (r *Report) diagnose() {
 		if r.Best != nil && !r.Best.Exit.Iran() {
 			r.add(2, "Your VPN works, but only for apps that use the system proxy",
 				fmt.Sprintf("%s is running on port %d, but terminal tools don't read the system proxy setting. %s", r.Best.App, r.Best.Port, msg),
-				"rahyab fix          # points git, npm, pip, go, gradle and your shell at it",
+				"rahyab up           # browser, terminal, git, gradle; Ctrl+C undoes it",
+				"rahyab fix          # terminal tools only, stays after you close it",
 				"or switch your client to TUN / VPN mode so every app is tunneled")
 		} else if !r.anyBroken() {
 			r.add(2, "No VPN or proxy detected", msg,
@@ -185,14 +186,14 @@ func (r *Report) diagnose() {
 		}
 		r.add(sev, fmt.Sprintf("Exit IP %s is a datacenter IP (%s)", exit.IP, exit.Provider()), why,
 			"Chain Cloudflare WARP after your server, so services see a Cloudflare IP instead:",
-			"  rahyab warp       # then: rahyab fix --proxy http://127.0.0.1:12335",
+			"  rahyab up         # browser + terminal, Google via WARP; Ctrl+C undoes it",
 			"  or in Hiddify: Settings → WARP → enable, detour \"WARP over proxy\" (labels vary by version)",
 			"Or move to a server from a smaller, less-known hosting provider")
 	} else if len(blockedAI) > 0 {
 		r.add(2, strings.Join(blockedAI, ", ")+" refused you",
 			fmt.Sprintf("Through %s you appear as %s, and these services don't serve that location.", via, place(exit)),
 			"Switch to a server in a supported country (EU or US)",
-			"or chain Cloudflare WARP after your server: rahyab warp")
+			"or chain Cloudflare WARP after your server: rahyab up")
 	}
 
 	// 6. Dev services blocked even through the proxy.

@@ -17,14 +17,12 @@ import (
 	"golang.zx2c4.com/wireguard/tun/netstack"
 )
 
-// Default domains sent through WARP: Google's AI endpoints, which refuse datacenter IPs.
+// Default domains sent through WARP: all of Google. A real test showed gemini.google.com saying
+// "not supported in your country" through a Hetzner exit, and the web app loads from many Google
+// domains, so routing only the API host isn't enough. This also covers Play Console, Firebase, etc.
 var DefaultDomains = []string{
-	"generativelanguage.googleapis.com",
-	"gemini.google.com",
-	"aistudio.google.com",
-	"makersuite.google.com",
-	"ai.google.dev",
-	"alkalimakersuite-pa.clients6.google.com",
+	"google.com", "googleapis.com", "gstatic.com", "googleusercontent.com", "ggpht.com",
+	"googlevideo.com", "google.dev", "withgoogle.com", "googlesyndication.com", "gvt1.com", "gvt2.com",
 	"cloudflare.com", // lets `rahyab doctor` see the WARP exit through this proxy
 }
 

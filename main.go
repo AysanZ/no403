@@ -20,6 +20,10 @@ var version = "0.1.0-dev"
 const usage = `rahyab: why can't my tools reach the internet, and how do I fix it?
 
 Usage:
+  rahyab up                        one command: browser, terminal, git and gradle go through your
+                                   VPN client, Google through WARP. Ctrl+C puts everything back.
+  rahyab down                      put everything back (after a crash or power cut)
+
   rahyab doctor [--port N]...      diagnose: exit IP, leaks, DNS, local VPN clients, 12 services
   rahyab fix [--proxy URL]         point git, npm, pip, go, gradle and your shell at your VPN client
              [--dry-run] [--force]
@@ -49,6 +53,10 @@ func main() {
 		envCmd(args)
 	case "warp":
 		warpCmd(args)
+	case "up":
+		upCmd(args)
+	case "down":
+		downCmd(args)
 	case "version", "--version", "-v":
 		fmt.Println("rahyab", version)
 	case "help", "--help", "-h":

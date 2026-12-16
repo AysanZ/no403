@@ -45,11 +45,31 @@ func loadState() (*State, error) {
 	return &s, json.Unmarshal(b, &s)
 }
 
+var quiet bool
+
+func say(f string, a ...any) {
+	if !quiet {
+		fmt.Printf(f, a...)
+	}
+}
+func sayln(a ...any) {
+	if !quiet {
+		fmt.Println(a...)
+	}
+}
+
+// ApplyQuiet is Apply without output, for `rahyab up`.
+func ApplyQuiet(p *url.URL) error {
+	quiet = true
+	defer func() { quiet = false }()
+	return Apply(p, false)
+}
+
 // Apply configures everything for proxy `p`. With dryRun it only prints.
 func Apply(p *url.URL, dryRun bool) error {
 	if prev, err := loadState(); err == nil && prev.Proxy != "" {
 		if !dryRun {
-			fmt.Println(ui.Dim("Undoing the previous setup (" + prev.Proxy + ") first..."))
+			sayln(ui.Dim("Undoing the previous setup (" + prev.Proxy + ") first..."))
 			if err := Restore(false); err != nil {
 				return err
 			}
@@ -62,10 +82,10 @@ func Apply(p *url.URL, dryRun bool) error {
 			icon = ui.Cyan("→")
 		}
 		if done || dryRun {
-			fmt.Printf("  %s %s\n", icon, what)
+			say("  %s %s\n", icon, what)
 		}
 	}
-	fmt.Printf("\nPointing your tools at %s\n\n", ui.Bold(p.String()))
+	say("\nPointing your tools at %s\n\n", ui.Bold(p.String()))
 
 	// 1. Shell environment: curl, npm, pnpm, yarn, pip, go, cargo, wget all read these.
 	envFile := filepath.Join(configDir(), "env.sh")
@@ -151,14 +171,14 @@ func Apply(p *url.URL, dryRun bool) error {
 
 	// 4. Docker daemon: needs root, so print the exact commands rather than running sudo behind your back.
 	if _, err := exec.LookPath("docker"); err == nil {
-		fmt.Printf("\n  %s %s\n", ui.Yellow(ui.IconWarn), "docker: image pulls go through the daemon, which needs root to configure:")
+		say("\n  %s %s\n", ui.Yellow(ui.IconWarn), "docker: image pulls go through the daemon, which needs root to configure:")
 		for _, l := range dockerCommands(p) {
-			fmt.Println("      " + ui.Cyan(l))
+			sayln("      " + ui.Cyan(l))
 		}
 	}
 
-	fmt.Printf("\nNew terminals are set. For this one, run:\n  %s\n", ui.Cyan(`eval "$(rahyab env)"`))
-	fmt.Printf("Undo everything with: %s\n\n", ui.Cyan("rahyab restore"))
+	say("\nNew terminals are set. For this one, run:\n  %s\n", ui.Cyan(`eval "$(rahyab env)"`))
+	say("Undo everything with: %s\n\n", ui.Cyan("rahyab restore"))
 	return nil
 }
 
