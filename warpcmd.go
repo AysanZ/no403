@@ -258,7 +258,7 @@ func upCmd(args []string) {
 	if eds := staleEditors(port); len(eds) > 0 {
 		fmt.Printf("\n%s %s started before no403, so its AI tools (Claude Code, Copilot...) still go out directly and get 403.\n",
 			ui.Yellow("!"), strings.Join(eds, ", "))
-		fmt.Println("  Quit it completely (all windows), then start it with:  " + ui.Cyan("no403 run code"))
+		fmt.Println("  Quit it completely (all windows) and open it again.")
 	}
 	fmt.Println(ui.Dim("Keep this running. Ctrl+C puts everything back."))
 

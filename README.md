@@ -8,7 +8,7 @@
 
 </div>
 
-<p align="center"><img src="assets/demo.gif" alt="Connect your VPN client, run no403, reopen your editor: Claude Code and Gemini work. Ctrl+C restores everything." width="900"></p>
+<p align="center"><img src="assets/demo.gif" alt="With the VPN on, claude returns HTTP 403. After running no403, a new terminal gets a reply from Claude, and Ctrl+C restores everything." width="900"></p>
 
 Connect your VPN client, run `no403`, and your browser, terminal, git and Gradle all work. Gemini stops saying "not available in your country". Press Ctrl+C and everything goes back to how it was.
 
@@ -129,7 +129,7 @@ tools → no403 warp (:12335) ─┬─ Google → Cloudflare WARP → through y
 ```bash
 no403                        # set everything up until Ctrl+C (same as no403 up)
 no403 down                   # restore if up didn't exit cleanly (crash, power cut)
-no403 run code               # start VS Code (or any program) with the proxy set
+no403 run code               # start a program with the proxy set (for desktops without a system proxy)
 no403 doctor                 # what's broken, and why
 no403 doctor --port 7777     # your client uses an unusual port
 no403 up --via http://127.0.0.1:7777   # name your client's proxy yourself
@@ -153,14 +153,10 @@ your request arrived from an Iranian IP. Usually your VPN is on, but Claude Code
 1. Connect your VPN client, for example Hiddify in **System Proxy** mode.
 2. Run `no403` in a terminal, wait for **Ready**, and leave that terminal open.
 3. Quit VS Code **completely**, all windows. Closing one window isn't enough.
-4. Start it again with:
-   ```bash
-   no403 run code
-   ```
-   For Cursor, run `no403 run cursor`. For the Claude Code CLI, open a new terminal and run `claude`.
+4. Open it again the way you always do: `code .` in a new terminal, or from the app menu. For the Claude Code CLI, open a new terminal and run `claude`.
 5. When you're done, close the editor and press Ctrl+C in the no403 terminal.
 
-**Why restart the editor?** Apps read proxy settings only when they start. A VS Code window that was open before no403 keeps the old proxy (or none), so Claude Code inside it connects from your Iranian IP and gets 403. no403 warns you when it finds such an editor.
+**Why restart the editor?** Apps read proxy settings only when they start. A VS Code window that was open before no403 keeps the old proxy (or none), so Claude Code inside it connects from your Iranian IP and gets 403. no403 warns you when it finds such an editor. On macOS and KDE, where no403 can't set the system proxy yet, start the editor with `no403 run code` instead.
 
 **Still getting 403?** Run `no403 doctor` in a new terminal and look at the **Anthropic API** row. If it's blocked there too, Anthropic refuses your VPN server's IP, and you need a different server.
 
