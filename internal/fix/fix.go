@@ -90,7 +90,7 @@ func Apply(p *url.URL, dryRun bool) error {
 			}
 			s.BlockFiles = append(s.BlockFiles, path)
 		}
-		step(true, "shell: ~/"+rc+"  (curl, npm, pnpm, yarn, pip, go, cargo)")
+		step(true, "shell: ~/"+rc+"  (curl, npm, pnpm, yarn, pip, go, cargo, claude)")
 	}
 	if fishDir := filepath.Join(home(), ".config", "fish", "conf.d"); dirExists(fishDir) {
 		f := filepath.Join(fishDir, "rahyab.fish")

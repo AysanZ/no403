@@ -116,7 +116,7 @@ type ToolConfig struct {
 func InspectTools() []ToolConfig {
 	env := firstEnv("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 	var out []ToolConfig
-	out = append(out, ToolConfig{Tool: "shell (env)", Installed: true, Proxy: env, Note: "curl, npm, pip, go, yarn, pnpm, cargo"})
+	out = append(out, ToolConfig{Tool: "shell (env)", Installed: true, Proxy: env, Note: "curl, npm, pip, go, yarn, pnpm, cargo, claude"})
 
 	if has("git") {
 		p := run("git", "config", "--global", "--get", "http.proxy")
