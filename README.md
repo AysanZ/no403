@@ -2,9 +2,9 @@
 
 # no403
 
-**Claude Code، Gemini و ابزارهای برنامه‌نویسی از ایران، با یه دستور.**
+**Claude Code, Gemini and your dev tools from Iran, with one command.**
 
-*Why can't my dev tools reach the internet from Iran? One command tells you exactly why, and fixes it.*
+*Your VPN is on, and you still get 403. no403 tells you exactly why, then fixes it.*
 
 </div>
 
@@ -19,13 +19,11 @@ Ready.  Google (Gemini, AI Studio, Play Console...) via WARP, everything else vi
 Keep this running. Ctrl+C puts everything back.
 ```
 
-**یه دستور.** هیدیفای رو روشن کن، `no403` رو بزن، و مرورگر، ترمینال، git و Gradle همه کار می‌کنن. Gemini هم دیگه «کشورت پشتیبانی نمیشه» نمیده. با Ctrl+C همه‌چیز برمی‌گرده.
+Connect your VPN client, run `no403`, and your browser, terminal, git and Gradle all work. Gemini stops saying "not available in your country". Press Ctrl+C and everything goes back to how it was.
 
 ```
 $ no403 doctor
-```
 
-```
 Local VPN / proxy clients
  › Hiddify            :12334  http+socks5  →  95.217.1.1  Germany  Hetzner Online GmbH  [datacenter]
 
@@ -48,198 +46,153 @@ Diagnosis
 ```
 <sub>The example above is simulated: Hiddify on a Hetzner server. Run it to see your own results.</sub>
 
----
+## The problem
 
-## مشکل
+"My VPN is connected, but I still get 403." That one sentence hides several unrelated problems:
 
-«VPN وصله ولی باز ۴۰۳ می‌گیرم.» این جمله پشتش چند مشکل کاملاً متفاوته:
-
-| علامت | علت واقعی |
+| Symptom | Actual cause |
 |---|---|
-| مرورگر کار می‌کنه، `npm install` و `docker pull` نه | هیدیفای روی حالت System Proxy‌ـه و ابزارهای ترمینال تنظیمات پروکسی سیستم رو **نمی‌خونن** |
-| VPN وصله ولی Gemini یا ChatGPT ۴۰۳ میده | IP سرورت (Hetzner، OVH، DigitalOcean و غیره) **دیتاسنتری** شناخته شده |
-| بعضی وقتا کار می‌کنه، بعضی وقتا نه | **نشتی IPv6**: نصف ترافیکت با IP ایران میره |
-| git کار می‌کنه، Android Studio نه | Gradle فقط تنظیمات خودش رو می‌خونه |
-| Docker با وجود پروکسی ۴۰۳ میده | Docker daemon تنظیمات ترمینال رو نمی‌بینه |
+| The browser works, `npm install` and `docker pull` don't | The VPN client is in system-proxy mode, and terminal tools **don't read** the system proxy |
+| The VPN works, but Gemini or ChatGPT return 403 | Your server's IP (Hetzner, OVH, DigitalOcean...) is known as a **datacenter** IP |
+| It works sometimes, and sometimes it doesn't | **IPv6 leak**: half your traffic leaves from your real IP |
+| git works, Android Studio doesn't | Gradle only reads its own proxy settings |
+| Docker returns 403 even with a proxy set | The Docker daemon doesn't see your terminal's settings |
+| Claude Code returns 403 inside VS Code | The editor was started before the VPN, so it has no proxy |
 
-no403 همه‌ی این‌ها رو **با یه دستور و در چند ثانیه** بررسی می‌کنه و برای هر مشکل علت و راه‌حلش رو میگه.
+no403 checks all of these in a few seconds, and tells you the cause and the fix for each one.
 
-## چی کار می‌کنه
+## Quick start
 
-**`no403 up`: همه‌چیز با یه دستور**
-- هیدیفای (یا v2rayN، NekoRay، Clash) رو پیدا می‌کنه
-- WARP رو **داخل** اون بالا میاره و همه‌ی سرویس‌های گوگل رو ازش می‌فرسته (Gemini، AI Studio، Play Console، Firebase، Google Maven)
-- **پروکسی سیستم** رو برای مرورگر و برنامه‌ها، و ترمینال، git و Gradle رو تنظیم می‌کنه
-- اگه هیدیفای پروکسی سیستم رو عوض کنه، برش می‌گردونه
-- با Ctrl+C همه‌چیز دقیقاً برمی‌گرده. اگه یهو بسته بشه (قطع برق، کرش)، `no403 down` یا اجرای بعدی `up` برش می‌گردونه، و اگه کلاینت VPN هم بسته شده باشه، پروکسی سیستم رو خاموش می‌کنه که اینترنت قطع نمونه
+**1. Install (once)**
 
-**`no403 doctor`: تشخیص**
-- IP خروجی IPv4 و IPv6 **جداگانه**: کشور، شرکت، دیتاسنتری یا نه، WARP یا نه
-- نشتی IPv6 و DNS فیلترشده
-- پیدا کردن کلاینت‌های روشن: Hiddify، v2rayN، NekoRay، sing-box، Clash، v2rayA و Tor، با تست واقعی ترافیک
-- اینکه کدوم ابزارها (shell، git، Docker، Gradle) از پروکسی استفاده می‌کنن
-- تست ۱۲ سرویس، هم **مستقیم** هم **از طریق پروکسی**: GitHub، npm، PyPI، Docker Hub، Go، Google Maven، Gradle، pub.dev، Hugging Face، Gemini، OpenAI و Anthropic
-- برای تست کامل Gemini متغیر `GEMINI_API_KEY` رو ست کن
-
-**`no403 fix`: درمان**
-- کلاینت VPN رو خودش پیدا می‌کنه و shell (bash، zsh، fish)، git و Gradle رو بهش وصل می‌کنه
-- برای Docker دستورهای دقیق رو چاپ می‌کنه، چون به sudo نیاز داره و no403 پشت سرت sudo اجرا نمی‌کنه
-- از هر تغییری پشتیبان می‌گیره
-
-**`no403 restore`: برگشت کامل.** همه‌ی فایل‌ها دقیقاً به حالت قبل برمی‌گردن.
-
-**`no403 warp`: برای وقتی که IP سرورت دیتاسنتریه** (Hetzner، OVH و غیره) و Gemini بهت ۴۰۳ میده
-```
-ابزارها ← no403 warp (:12335) ─┬─ Gemini ← Cloudflare WARP ← از داخل هیدیفای ← اینترنت
-                                 └─ بقیه   ← هیدیفای (بدون کندی)
-```
-- WireGuard داخل خود no403ه: نه نصب برنامه‌ی دیگه، نه root، نه تغییر تنظیمات شبکه
-- ترافیک WARP **داخل** کلاینت VPN‌ات رد میشه، چون WARP از ایران مستقیم فیلتره
-- فقط سرویس‌هایی که بلاک می‌کنن از WARP میرن. با `--domain` می‌تونی دامنه اضافه کنی و با `--all` همه‌ی ترافیک رو بفرستی
-- یه حساب رایگان WARP می‌سازه و توی پوشه‌ی تنظیمات نگهش می‌داره
-
-## شروع سریع
-
-**۱. نصب (فقط یه بار)**
-
-لینوکس و مک، توی ترمینال:
+Linux and macOS:
 ```bash
 curl -fsSL https://github.com/AysanZ/no403/raw/main/install.sh | sh
 ```
-ویندوز، توی PowerShell:
+Windows (PowerShell):
 ```powershell
 irm https://github.com/AysanZ/no403/raw/main/install.ps1 | iex
 ```
-یه فایل تکه که نه sudo یا admin می‌خواد، نه npm یا پایتون (که ممکنه خودشون از ایران کار نکنن). قبل از نصب هم checksum رو چک می‌کنه. با Go هم میشه: `go install github.com/AysanZ/no403@latest`
+It's a single binary. It needs no sudo or admin rights, and no npm or Python (which may not work from Iran either). The installer verifies the checksum before installing. With Go: `go install github.com/AysanZ/no403@latest`
 
-**۲. هر بار که می‌خوای کار کنی**
-1. VPNت رو وصل کن (هیدیفای، v2rayN، NekoRay، Clash...)
-2. بزن:
+**2. Every time you work**
+1. Connect your VPN client (Hiddify, v2rayN, NekoRay, Clash...)
+2. Run:
    ```bash
    no403
    ```
-3. وقتی **Ready** رو دیدی، مرورگر، Gemini، ترمینال، npm، git و Gradle همه کار می‌کنن. ویرایشگرهایی که از قبل باز بودن (VS Code، Cursor) رو یه بار ببند و دوباره باز کن.
-4. کارت که تموم شد **Ctrl+C** بزن تا همه‌چیز به حالت قبل برگرده.
+3. When you see **Ready**, your browser, Gemini, terminal, npm, git and Gradle all work. Close and reopen editors that were already open (VS Code, Cursor).
+4. When you're done, press **Ctrl+C** and everything goes back to how it was.
 
-**۳. اگه چیزی کار نکرد**
+**3. If something still fails**
 ```bash
 no403 doctor
 ```
-دقیق میگه مشکل کجاست و چی کار کنی. اگه باز حل نشد، خروجیش رو توی یه [issue](https://github.com/AysanZ/no403/issues) بذار.
+It tells you exactly what's wrong and what to do. If that doesn't solve it, paste its output into an [issue](https://github.com/AysanZ/no403/issues).
 
-### روی چه سیستم‌هایی کار می‌کنه
-| | لینوکس (GNOME، Cinnamon) | ویندوز | مک |
+### Supported systems
+| | Linux (GNOME, Cinnamon) | Windows | macOS |
 |---|---|---|---|
-| ترمینال، git، Gradle | ✅ | ✅ | ✅ |
-| مرورگر و برنامه‌ها (پروکسی سیستم) | ✅ | ✅ | ❌ دستی: `127.0.0.1:12335` |
-| WARP برای Gemini و گوگل | ✅ | ✅ | ✅ |
-| تست‌شده از ایران | ✅ | ⏳ | ⏳ |
+| Terminal, git, Gradle | ✅ | ✅ | ✅ |
+| Browsers and apps (system proxy) | ✅ | ✅ | ❌ set `127.0.0.1:12335` by hand |
+| WARP for Gemini and Google | ✅ | ✅ | ✅ |
+| Tested from Iran | ✅ | ⏳ | ⏳ |
 
-لینوکس با KDE هم فعلاً مثل مک‌ـه: پروکسی سیستم رو دستی تنظیم کن.
+Linux with KDE works like macOS for now: set the system proxy by hand.
 
-## همه‌ی دستورها
+## What it does
+
+**`no403` (or `no403 up`): everything in one command**
+- Finds your VPN client: Hiddify, v2rayN, NekoRay, sing-box, Clash, v2rayA and others
+- Starts Cloudflare WARP *inside* it and sends all Google services through it (Gemini, AI Studio, Play Console, Firebase, Google Maven)
+- Points the system proxy (browsers, desktop apps), new terminals, git and Gradle at it
+- If your VPN client resets the system proxy, no403 sets it back
+- Ctrl+C restores everything exactly. If it's killed (crash, power cut), `no403 down` or the next `no403` restores the saved settings. If the VPN client is gone too, it turns the system proxy off, so your internet isn't left pointing at a dead port.
+- Warns you about editors that were open before it started, since they won't see the proxy
+
+**`no403 doctor`: diagnosis**
+- Your IPv4 and IPv6 exits **separately**: country, provider, datacenter or not, WARP or not
+- IPv6 leaks and filtered DNS
+- Running VPN clients, each verified with real traffic
+- Which tools (shell, git, Docker, Gradle) actually use the proxy
+- Tests 12 services both **directly** and **through the proxy**: GitHub, npm, PyPI, Docker Hub, Go modules, Google Maven, Gradle, pub.dev, Hugging Face, Gemini, OpenAI and Anthropic
+- Set `GEMINI_API_KEY` or `OPENAI_API_KEY` for a definitive test of those APIs
+
+**`no403 fix`: a permanent setup for terminal tools**
+- Points your shell (bash, zsh, fish), git and Gradle at the detected client. On Windows, it sets `HTTP_PROXY`/`HTTPS_PROXY` in the user environment.
+- Prints the exact Docker daemon commands, because they need sudo and no403 never runs sudo behind your back
+- Records every change. `no403 restore` undoes all of it exactly.
+
+**`no403 warp`: for when your server's IP is a datacenter IP**
+```
+tools → no403 warp (:12335) ─┬─ Google → Cloudflare WARP → through your VPN client → internet
+                             └─ the rest → your VPN client (no slowdown)
+```
+- WireGuard runs inside no403: no extra install, no root, no network changes
+- WARP traffic goes *inside* your VPN client, because WARP itself is filtered in Iran
+- Only services that block datacenter IPs go through WARP. Add domains with `--domain`, or send everything with `--all`.
+- Registers a free WARP device once and keeps it in your config folder
+
+## All commands
 
 ```bash
-no403                        # همه‌چیز رو درست کن (تا Ctrl+C)، همون no403 up
-no403 down                   # اگه up درست بسته نشد (کرش، قطع برق)
-no403 run code               # VS Code (یا هر برنامه‌ای) رو با پروکسی باز کن
-no403 doctor                 # چی خرابه و چرا
-no403 doctor --port 7777     # کلاینتت روی پورت غیرمعمولیه
-no403 up --via http://127.0.0.1:7777   # کلاینتت رو خودت مشخص کن
+no403                        # set everything up until Ctrl+C (same as no403 up)
+no403 down                   # restore if up didn't exit cleanly (crash, power cut)
+no403 run code               # start VS Code (or any program) with the proxy set
+no403 doctor                 # what's broken, and why
+no403 doctor --port 7777     # your client uses an unusual port
+no403 up --via http://127.0.0.1:7777   # name your client's proxy yourself
 
-no403 fix                    # فقط ترمینال، git و Gradle، که بعد از بستن هم بمونه
-no403 fix --dry-run          # فقط نشون بده چی تغییر می‌کنه
-eval "$(no403 env)"          # اعمال روی همین ترمینال (لینوکس و مک)
-no403 restore                # برگردوندن fix
+no403 fix                    # terminal, git and Gradle only; stays after you close it
+no403 fix --dry-run          # show what would change
+eval "$(no403 env)"          # apply to the current terminal (Linux and macOS)
+no403 restore                # undo fix
 
-no403 warp                   # فقط پروکسی WARP روی :12335، بدون دست زدن به تنظیمات
+no403 warp                   # only the WARP proxy on :12335, without touching any settings
 ```
 
-## برنامه‌هایی که پروکسی سیستم رو نمی‌خونن
+## Claude Code from Iran
 
-بعضی برنامه‌ها، مثل **Telegram Desktop** روی لینوکس، پروکسی سیستم رو نمی‌خونن و باید توی تنظیمات خودشون پروکسی بدی. برای Telegram:
-**Settings ← Advanced ← Connection type ← Use custom proxy**، نوع **SOCKS5**، سرور `127.0.0.1` و پورت کلاینت VPNت (هیدیفای: `12334`).
-
-## Claude Code از ایران
-
-اگه Claude Code (توی ترمینال یا VS Code) خطای زیر رو میده:
+If Claude Code (in the terminal or in VS Code) says:
 ```
 API Error: Request blocked before it reached Anthropic's API (HTTP 403)
 ```
-یعنی درخواستت از IP ایران رسیده، معمولاً به این خاطر که VPN روشنه ولی Claude Code ازش استفاده نمی‌کنه. این مراحل رو به ترتیب انجام بده:
+your request arrived from an Iranian IP. Usually your VPN is on, but Claude Code isn't using it. Do these in order:
 
-**۱.** کلاینت VPN رو وصل کن. مثلاً هیدیفای رو روی حالت **System Proxy** بذار.
-
-**۲.** توی یه ترمینال بزن و صبر کن تا **Ready** رو نشون بده:
-```bash
-no403 up
-```
-این ترمینال رو باز نگه دار.
-
-**۳.** VS Code رو **کامل ببند**، یعنی همه‌ی پنجره‌هاش رو. بستن یه پنجره کافی نیست.
-
-**۴.** دوباره بازش کن، مطمئن‌ترین راه اینه:
-```bash
-no403 run code
-```
-اگه با Cursor کار می‌کنی، `no403 run cursor` رو بزن. اگه از Claude Code توی ترمینال استفاده می‌کنی، یه ترمینال جدید باز کن و `claude` رو بزن.
-
-**۵.** کارت که تموم شد، ویرایشگر رو ببند و توی ترمینال no403 **Ctrl+C** بزن تا همه‌چیز به حالت قبل برگرده.
-
-**چرا باید ویرایشگر رو ببندی و دوباره باز کنی؟** برنامه‌ها تنظیمات پروکسی رو فقط موقع اجرا شدن می‌گیرن. VS Code‌ای که قبل از `no403 up` باز بوده، پروکسی قبلی (یا هیچ پروکسی‌ای) رو نگه داشته. اون‌وقت Claude Code داخلش مستقیم از IP ایران وصل میشه و ۴۰۳ می‌گیره. `no403 up` اگه ویرایشگری رو ببینه که قبل از خودش باز شده، بهت هشدار میده.
-
-**هنوز ۴۰۳ می‌گیری؟** توی یه ترمینال جدید `no403 doctor` رو بزن و ردیف **Anthropic API** رو نگاه کن. اگه اون‌جا هم بلاک باشه، Anthropic IP سرور VPNت رو قبول نمی‌کنه و باید سرورت رو عوض کنی.
-
-## نقشه‌ی راه
-
-- [x] `no403 warp`: زنجیره‌ی WARP برای IPهای دیتاسنتری
-- [x] `no403 up`: یه دستور برای مرورگر، ترمینال، git و Gradle، با برگشت امن
-- [x] پروکسی سیستم روی ویندوز
-- [ ] پروکسی سیستم روی مک و KDE
-- [ ] `no403 up` به‌صورت سرویس پس‌زمینه، که با روشن شدن سیستم خودش اجرا بشه
-- [x] هشدار برای ویرایشگرهایی که قبل از no403 باز شدن، و `no403 run`
-- [ ] میرورهای داخلی برای Docker، npm، PyPI و Go، با تست زنده و انتخاب سریع‌ترین
-- [ ] تنظیم Docker daemon با `--docker` (با اجازه‌ی صریح sudo)
-- [x] ویندوز: نصب با PowerShell و متغیرهای محیطی کاربر
-- [ ] خروجی `--json` برای اسکریپت‌ها
-- [ ] رابط فارسی
-
-## حریم خصوصی
-
-no403 برای شناسایی IP فقط به `cloudflare.com/cdn-cgi/trace` و `ip-api.com` و برای تست، به خود سرویس‌ها درخواست می‌فرسته. هیچ داده‌ای جای دیگه‌ای فرستاده یا ذخیره نمیشه. کلید Gemini فقط برای تست به خود گوگل ارسال میشه.
-
----
-
-## English
-
-**no403** diagnoses why developer tools fail behind sanctions and censorship (Iran first), then fixes what can be fixed locally.
-
-- `doctor` reports your IPv4 and IPv6 exits separately (country, ASN, datacenter or WARP), IPv6 leaks, DNS filtering, local VPN clients (Hiddify, v2rayN, NekoRay, Clash and others, each verified with real traffic), and which tools use them. It tests 12 developer and AI services both directly and through the proxy, then explains each failure.
-- `fix` points your shell, git and Gradle at the detected client, and prints the Docker daemon commands. `restore` undoes all of it exactly.
-- `up` (or just `no403`) does it all in one command: WARP for Google, system proxy for browsers (Windows, GNOME/Cinnamon), and shell, git and Gradle. Ctrl+C restores everything. If it's killed, `down` (or the next `up`) restores the saved settings, and turns the system proxy off if the VPN client is gone too, so the machine is never left pointing at a dead port.
-- `run CMD` starts any program with the proxy set, e.g. `no403 run code`.
-- `warp` runs Cloudflare WARP (userspace WireGuard, no root) *inside* your VPN client through SOCKS5 UDP, and serves a local proxy that sends only blocking services (Gemini by default) through it. A datacenter exit IP stops being a problem.
-- It's a single static Go binary with no runtime dependencies.
-
-**Quick start.** Install once:
-- Linux / macOS: `curl -fsSL https://github.com/AysanZ/no403/raw/main/install.sh | sh`
-- Windows (PowerShell): `irm https://github.com/AysanZ/no403/raw/main/install.ps1 | iex`
-- Or: `go install github.com/AysanZ/no403@latest`
-
-No sudo or admin, and the checksum is verified. Then connect your VPN client, run `no403`, wait for **Ready**, and press Ctrl+C when you're done. If something still fails, `no403 doctor` says why.
-
-The system proxy is set automatically on Windows and on Linux with GNOME or Cinnamon. On macOS and KDE, point it at `127.0.0.1:12335` by hand. Terminal tools, git, Gradle and WARP work everywhere. On Windows, `fix` also sets `HTTP_PROXY`/`HTTPS_PROXY` in the user environment, so new terminals and editors pick it up, and restores the old values afterwards.
-
-### Claude Code from Iran
-
-If Claude Code says `Request blocked before it reached Anthropic's API (HTTP 403)`, your VPN is probably on but Claude Code isn't using it. Do these in order:
-
-1. Connect your VPN client (for example Hiddify in System Proxy mode).
-2. Run `no403 up` in a terminal, wait for **Ready**, and leave that terminal open.
-3. Quit VS Code completely, all windows.
-4. Start it again with `no403 run code` (or `no403 run cursor`). For the CLI, open a new terminal and run `claude`.
+1. Connect your VPN client, for example Hiddify in **System Proxy** mode.
+2. Run `no403` in a terminal, wait for **Ready**, and leave that terminal open.
+3. Quit VS Code **completely**, all windows. Closing one window isn't enough.
+4. Start it again with:
+   ```bash
+   no403 run code
+   ```
+   For Cursor, run `no403 run cursor`. For the Claude Code CLI, open a new terminal and run `claude`.
 5. When you're done, close the editor and press Ctrl+C in the no403 terminal.
 
-Apps read proxy settings only when they start. An editor that was open before `no403 up` keeps the old proxy (or none), so Claude Code inside it connects from your Iranian IP and gets 403. `no403 up` warns you when it finds an editor that started before it did. Still getting 403? Run `no403 doctor` in a new terminal and check the Anthropic API row: if it's blocked there too, Anthropic refuses your VPN server's IP and you need a different server.
+**Why restart the editor?** Apps read proxy settings only when they start. A VS Code window that was open before no403 keeps the old proxy (or none), so Claude Code inside it connects from your Iranian IP and gets 403. no403 warns you when it finds such an editor.
 
-MIT licensed. PRs welcome, especially new services, client ports and mirrors.
+**Still getting 403?** Run `no403 doctor` in a new terminal and look at the **Anthropic API** row. If it's blocked there too, Anthropic refuses your VPN server's IP, and you need a different server.
+
+## Apps that ignore the system proxy
+
+Some apps, such as **Telegram Desktop** on Linux, don't read the system proxy, so you set it in the app itself. For Telegram: **Settings → Advanced → Connection type → Use custom proxy**, type **SOCKS5**, server `127.0.0.1`, and your VPN client's port (Hiddify: `12334`).
+
+## Roadmap
+
+- [x] `no403 warp`: WARP chained inside your VPN client, for datacenter IPs
+- [x] `no403 up`: one command for browser, terminal, git and Gradle, with a safe restore
+- [x] Windows: system proxy, user environment, PowerShell installer
+- [x] Warnings for editors started before no403, and `no403 run`
+- [ ] System proxy on macOS and KDE
+- [ ] `no403 up` as a background service that starts with the system
+- [ ] Iranian mirrors for Docker, npm, PyPI and Go, live-tested, fastest picked
+- [ ] Docker daemon setup with `--docker` (with explicit sudo consent)
+- [ ] `--json` output for scripts
+
+## Privacy
+
+To identify your IP, no403 only contacts `cloudflare.com/cdn-cgi/trace` and `ip-api.com`. For tests, it contacts the services themselves. Nothing is sent or stored anywhere else. API keys are sent only to their own service, for the test.
+
+## License
+
+MIT. PRs welcome, especially new services, client ports and mirrors.
