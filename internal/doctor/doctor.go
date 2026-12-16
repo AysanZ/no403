@@ -59,7 +59,8 @@ func Run(extraPorts []int) *Report {
 	return r
 }
 
-// pickProxy prefers a proxy that exits outside Iran, then one that speaks HTTP (works with every tool).
+// pickProxy prefers a running rahyab warp, then a proxy that exits outside Iran, then one that speaks
+// HTTP (works with every tool).
 func pickProxy(ps []probe.LocalProxy) *probe.LocalProxy {
 	var best *probe.LocalProxy
 	score := func(p probe.LocalProxy) int {
@@ -72,6 +73,10 @@ func pickProxy(ps []probe.LocalProxy) *probe.LocalProxy {
 		}
 		if p.App != "custom" {
 			s++
+		}
+		// rahyab warp is layered on top of the user's client: when it's running, it's the setup they chose.
+		if p.App == "rahyab warp" && p.Exit.Err == nil {
+			s += 8
 		}
 		return s
 	}

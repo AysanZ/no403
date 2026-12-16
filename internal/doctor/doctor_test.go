@@ -230,3 +230,24 @@ func TestShellAlreadyConfigured(t *testing.T) {
 		t.Fatalf("should list remaining tools: %s", got)
 	}
 }
+
+// Real test: Hiddify (Hetzner) and rahyab warp both running. doctor tested through Hiddify and
+// recommended starting warp. It must test through warp and drop the datacenter warning.
+func TestPrefersRunningWarp(t *testing.T) {
+	hiddify := probe.LocalProxy{Port: 12334, App: "Hiddify", HTTP: true, SOCKS: true, Scheme: "http", Exit: hetzner}
+	w := probe.LocalProxy{Port: 12335, App: "rahyab warp", HTTP: true, Scheme: "http", Exit: warp}
+	r := &Report{
+		V4: iran, V6: probe.Identity{Err: errString("x")},
+		Proxies: []probe.LocalProxy{hiddify, w},
+		Tools:   []probe.ToolConfig{{Tool: "shell (env)", Installed: true, Proxy: "http://127.0.0.1:12335"}},
+		Direct:  results(all(probe.Blocked)), ViaProxy: results(all(probe.OK)),
+	}
+	r.Best = pickProxy(r.Proxies)
+	if r.Best.Port != 12335 {
+		t.Fatalf("picked %d, want rahyab warp", r.Best.Port)
+	}
+	r.diagnose()
+	if strings.Contains(titles(r), "datacenter") {
+		t.Fatalf("warp exit is not a datacenter problem: %s", titles(r))
+	}
+}
