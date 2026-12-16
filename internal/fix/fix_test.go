@@ -49,7 +49,7 @@ func TestApplyRestoreRoundTrip(t *testing.T) {
 	if strings.Count(string(b), beginMark) != 1 {
 		t.Fatalf("bashrc should have exactly one block:\n%s", b)
 	}
-	env, _ := os.ReadFile(filepath.Join(home, ".config", "no403", "env.sh"))
+	env, _ := os.ReadFile(filepath.Join(configDir(), "env.sh"))
 	if !strings.Contains(string(env), `export HTTPS_PROXY="http://127.0.0.1:12334"`) {
 		t.Fatalf("env.sh missing proxy:\n%s", env)
 	}
@@ -83,7 +83,7 @@ func TestApplyRestoreRoundTrip(t *testing.T) {
 			t.Fatalf("git proxy not restored: %q", out)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(home, ".config", "no403", "env.sh")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(configDir(), "env.sh")); !os.IsNotExist(err) {
 		t.Fatalf("env.sh should be removed")
 	}
 	if _, ok := CurrentProxy(); ok {
