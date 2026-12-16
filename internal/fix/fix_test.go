@@ -15,6 +15,18 @@ func TestApplyRestoreRoundTrip(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("USERPROFILE", home)                       // Windows: os.UserHomeDir
+	t.Setenv("APPDATA", filepath.Join(home, ".config")) // Windows: os.UserConfigDir
+	var userEnv map[string]*string
+	userEnvSet = func(v map[string]string) (map[string]*string, bool, error) {
+		userEnv = map[string]*string{}
+		for k := range v {
+			userEnv[k] = nil
+		}
+		return userEnv, true, nil
+	}
+	userEnvRestore = func(map[string]*string) error { userEnv = nil; return nil }
+	t.Cleanup(func() { userEnvSet, userEnvRestore = setUserEnv, restoreUserEnv })
 
 	bashrc := filepath.Join(home, ".bashrc")
 	origBash := "alias ll='ls -l'\nexport EDITOR=vim" // no trailing newline on purpose
@@ -76,6 +88,9 @@ func TestApplyRestoreRoundTrip(t *testing.T) {
 	}
 	if _, ok := CurrentProxy(); ok {
 		t.Fatalf("state should be gone")
+	}
+	if userEnv != nil {
+		t.Fatalf("Windows user environment not restored")
 	}
 }
 

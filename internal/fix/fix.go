@@ -57,6 +57,12 @@ func loadState() (*State, error) {
 
 var quiet bool
 
+// Swapped out by tests, so they never touch the real Windows user environment.
+var (
+	userEnvSet     = setUserEnv
+	userEnvRestore = restoreUserEnv
+)
+
 func say(f string, a ...any) {
 	if !quiet {
 		fmt.Printf(f, a...)
@@ -140,7 +146,7 @@ func Apply(p *url.URL, dryRun bool) error {
 			for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY"} {
 				vals[k] = p.String()
 			}
-			prev, ok, err := setUserEnv(vals)
+			prev, ok, err := userEnvSet(vals)
 			s.WinEnv = prev
 			if err != nil {
 				s.save()
@@ -237,7 +243,7 @@ func Restore(verbose bool) error {
 		os.Remove(f)
 	}
 	if len(s.WinEnv) > 0 {
-		if err := restoreUserEnv(s.WinEnv); err != nil {
+		if err := userEnvRestore(s.WinEnv); err != nil {
 			return err
 		}
 		if verbose {
