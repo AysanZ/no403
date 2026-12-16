@@ -174,3 +174,33 @@ func TestBrokenClientIsReported(t *testing.T) {
 		t.Fatalf("should not claim no VPN when one is running: %s", got)
 	}
 }
+
+// Real test, Iranian mobile + Hiddify in system-proxy mode exiting from a small NL datacenter.
+func TestRealIranSystemProxy(t *testing.T) {
+	mci := probe.Identity{IP: "5.52.0.1", Country: "IR", CountryNm: "Iran", ASN: "AS197207 Mobile Communication Company of Iran PLC"}
+	alpen := probe.Identity{IP: "198.51.100.33", Country: "NL", CountryNm: "The Netherlands", ASN: "AS64500 Example Hosting B.V.", Datacenter: true}
+	r := &Report{
+		V4: mci, V6: probe.Identity{Err: errString("x")}, DNSFiltered: true, DNSAnswer: "10.10.34.36",
+		Proxies: []probe.LocalProxy{{Port: 12334, App: "Hiddify", HTTP: true, SOCKS: true, Scheme: "http", Exit: alpen}},
+		Direct: results(func(s probe.Service) probe.Status {
+			return map[bool]probe.Status{true: probe.Blocked, false: probe.OK}[s.Category == probe.AI]
+		}),
+		ViaProxy: results(all(probe.OK)),
+	}
+	r.Best = pickProxy(r.Proxies)
+	r.diagnose()
+	got := titles(r)
+	for _, want := range []string{"only for apps that use the system proxy", "DNS is filtered", "datacenter IP"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	for _, p := range r.Problems {
+		if strings.Contains(p.Title, "DNS") && !strings.Contains(p.Why, "aren't affected") {
+			t.Errorf("DNS message should say proxied apps are fine: %s", p.Why)
+		}
+		if strings.Contains(strings.Join(p.Fix, " "), "see above") {
+			t.Errorf("dangling reference: %v", p.Fix)
+		}
+	}
+}

@@ -154,8 +154,11 @@ func (r *Report) diagnose() {
 
 	// 4. DNS filtering.
 	if r.DNSFiltered {
-		r.add(1, "Your DNS is filtered",
-			fmt.Sprintf("The system resolver answered www.facebook.com with %s, Iran's block page. Lookups can also leak your location.", r.DNSAnswer),
+		why := fmt.Sprintf("The system resolver answered www.facebook.com with %s, Iran's block page. Lookups can also leak your location.", r.DNSAnswer)
+		if r.Best != nil {
+			why = fmt.Sprintf("The system resolver answered www.facebook.com with %s, Iran's block page. Apps that go through %s resolve names through it and aren't affected. Every other app uses this filtered resolver and reveals where you are.", r.DNSAnswer, r.Best.App)
+		}
+		r.add(1, "Your DNS is filtered", why,
 			"Use the VPN client's DNS (Hiddify: enable 'Remote DNS'), or set 1.1.1.1 / 8.8.8.8 while connected")
 	}
 
@@ -179,7 +182,8 @@ func (r *Report) diagnose() {
 	} else if len(blockedAI) > 0 {
 		r.add(2, strings.Join(blockedAI, ", ")+" refused you",
 			fmt.Sprintf("Through %s you appear as %s, and these services don't serve that location.", via, place(exit)),
-			"Switch to a server in a supported country (EU or US), or chain WARP (see above)")
+			"Switch to a server in a supported country (EU or US)",
+			"or chain Cloudflare WARP after your server (Hiddify → Settings → WARP)")
 	}
 
 	// 6. Dev services blocked even through the proxy.

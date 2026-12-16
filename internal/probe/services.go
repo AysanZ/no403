@@ -98,7 +98,7 @@ var Services = []Service{
 	{"pub.dev / Flutter", Dev, simple("https://pub.dev/api/packages/http", 200)},
 	{"Hugging Face", Dev, simple("https://huggingface.co/api/models?limit=1", 200)},
 	{"Gemini API", AI, gemini},
-	{"OpenAI API", AI, keyless("https://api.openai.com/v1/models", 401)},
+	{"OpenAI API", AI, openai},
 	{"Anthropic API", AI, keyless("https://api.anthropic.com/v1/models", 401)},
 }
 
@@ -109,6 +109,21 @@ func keyless(url string, okCode int) func(Route) Result {
 		res := Get(r.Client(10*time.Second), "GET", url, nil, nil)
 		return judge(res, []int{okCode, 200}, regionPhrases)
 	}
+}
+
+// openai: without a key the API answers 401 even from Iran (seen in a real test), so the
+// region check only happens on authenticated calls. Keyless 401 is therefore "unknown", not "ok".
+func openai(r Route) Result {
+	c := r.Client(10 * time.Second)
+	if key := os.Getenv("OPENAI_API_KEY"); key != "" {
+		res := Get(c, "GET", "https://api.openai.com/v1/models", nil, map[string]string{"Authorization": "Bearer " + key})
+		return judge(res, []int{200}, regionPhrases)
+	}
+	out := judge(Get(c, "GET", "https://api.openai.com/v1/models", nil, nil), []int{401}, regionPhrases)
+	if out.Status == OK {
+		out.Status, out.Detail = Unknown, "set OPENAI_API_KEY for a full check"
+	}
+	return out
 }
 
 func dockerHub(r Route) Result {
