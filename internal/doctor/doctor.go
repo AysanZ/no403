@@ -180,13 +180,14 @@ func (r *Report) diagnose() {
 		}
 		r.add(sev, fmt.Sprintf("Exit IP %s is a datacenter IP (%s)", exit.IP, exit.Provider()), why,
 			"Chain Cloudflare WARP after your server, so services see a Cloudflare IP instead:",
-			"  Hiddify → Settings → WARP → enable, detour mode: \"WARP over proxy\" (labels vary by version)",
+			"  rahyab warp       # then: rahyab fix --proxy http://127.0.0.1:12335",
+			"  or in Hiddify: Settings → WARP → enable, detour \"WARP over proxy\" (labels vary by version)",
 			"Or move to a server from a smaller, less-known hosting provider")
 	} else if len(blockedAI) > 0 {
 		r.add(2, strings.Join(blockedAI, ", ")+" refused you",
 			fmt.Sprintf("Through %s you appear as %s, and these services don't serve that location.", via, place(exit)),
 			"Switch to a server in a supported country (EU or US)",
-			"or chain Cloudflare WARP after your server (Hiddify → Settings → WARP)")
+			"or chain Cloudflare WARP after your server: rahyab warp")
 	}
 
 	// 6. Dev services blocked even through the proxy.

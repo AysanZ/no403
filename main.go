@@ -24,6 +24,8 @@ Usage:
   rahyab fix [--proxy URL]         point git, npm, pip, go, gradle and your shell at your VPN client
              [--dry-run] [--force]
   rahyab restore                   undo everything fix changed
+  rahyab warp [--all] [--domain D]  local proxy on :12335 that sends Gemini (or --all) through
+             [--via URL] [--direct]  Cloudflare WARP, chained inside your VPN client
   rahyab env [--unset]             print exports for this shell: eval "$(rahyab env)"
   rahyab version
 
@@ -45,6 +47,8 @@ func main() {
 		must(fix.Restore(true))
 	case "env":
 		envCmd(args)
+	case "warp":
+		warpCmd(args)
 	case "version", "--version", "-v":
 		fmt.Println("rahyab", version)
 	case "help", "--help", "-h":

@@ -68,6 +68,16 @@ Diagnosis
 
 **`rahyab restore`: برگشت کامل.** همه‌ی فایل‌ها دقیقاً به حالت قبل برمی‌گردن.
 
+**`rahyab warp`: برای وقتی که IP سرورت دیتاسنتریه** (Hetzner، OVH و غیره) و Gemini بهت ۴۰۳ میده
+```
+ابزارها ← rahyab warp (:12335) ─┬─ Gemini ← Cloudflare WARP ← از داخل هیدیفای ← اینترنت
+                                 └─ بقیه   ← هیدیفای (بدون کندی)
+```
+- WireGuard داخل خود رهیابه: نه نصب برنامه‌ی دیگه، نه root، نه تغییر تنظیمات شبکه
+- ترافیک WARP **داخل** کلاینت VPN‌ات رد میشه، چون WARP از ایران مستقیم فیلتره
+- فقط سرویس‌هایی که بلاک می‌کنن از WARP میرن. با `--domain` می‌تونی دامنه اضافه کنی و با `--all` همه‌ی ترافیک رو بفرستی
+- یه حساب رایگان WARP می‌سازه و توی پوشه‌ی تنظیمات نگهش می‌داره
+
 ## نصب
 
 ```bash
@@ -84,11 +94,16 @@ rahyab fix                    # درستش کن
 rahyab fix --dry-run          # فقط نشون بده چی تغییر می‌کنه
 eval "$(rahyab env)"          # اعمال روی همین ترمینال
 rahyab restore                # برگرد به حالت قبل
+
+rahyab warp                   # Gemini از طریق WARP (تا Ctrl+C روشنه)
+rahyab fix --proxy http://127.0.0.1:12335   # ابزارها رو به WARP وصل کن
 ```
 
 ## نقشه‌ی راه
 
-- [ ] `rahyab warp`: ساخت خودکار زنجیره‌ی WARP برای IPهای دیتاسنتری، فقط برای سرویس‌هایی که بلاک می‌کنن
+- [x] `rahyab warp`: زنجیره‌ی WARP برای IPهای دیتاسنتری
+- [ ] `rahyab warp` به‌صورت سرویس پس‌زمینه، که با روشن شدن سیستم خودش اجرا بشه
+- [ ] توضیح اینکه ترمینال‌هایی که قبل از وصل شدن VPN باز شدن، پروکسی رو نمی‌بینن (رفتار GNOME)
 - [ ] میرورهای داخلی برای Docker، npm، PyPI و Go، با تست زنده و انتخاب سریع‌ترین
 - [ ] تنظیم Docker daemon با `--docker` (با اجازه‌ی صریح sudo)
 - [ ] پشتیبانی کامل از ویندوز (PowerShell و متغیرهای کاربر)
@@ -107,6 +122,7 @@ rahyab restore                # برگرد به حالت قبل
 
 - `doctor` reports your IPv4 and IPv6 exits separately (country, ASN, datacenter or WARP), IPv6 leaks, DNS filtering, local VPN clients (Hiddify, v2rayN, NekoRay, Clash and others, each verified with real traffic), and which tools use them. It tests 12 developer and AI services both directly and through the proxy, then explains each failure.
 - `fix` points your shell, git and Gradle at the detected client, and prints the Docker daemon commands. `restore` undoes all of it exactly.
+- `warp` runs Cloudflare WARP (userspace WireGuard, no root) *inside* your VPN client through SOCKS5 UDP, and serves a local proxy that sends only blocking services (Gemini by default) through it. A datacenter exit IP stops being a problem.
 - It's a single static Go binary with no runtime dependencies.
 
 MIT licensed. PRs welcome, especially new services, client ports and mirrors.
