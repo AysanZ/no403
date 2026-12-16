@@ -153,3 +153,24 @@ func TestPrintExample(t *testing.T) {
 	r.diagnose()
 	r.Print()
 }
+
+// Found in a real test: client listening, every server failing. Must be reported, not ignored.
+func TestBrokenClientIsReported(t *testing.T) {
+	r := &Report{
+		V4: iran, V6: probe.Identity{Err: errString("x")},
+		Proxies: []probe.LocalProxy{{Port: 12334, App: "Hiddify", Broken: true, Failure: probe.ErrReset}},
+		Direct:  results(all(probe.Blocked)),
+	}
+	r.Best = pickProxy(r.Proxies)
+	if r.Best != nil {
+		t.Fatal("broken proxy must not be picked")
+	}
+	r.diagnose()
+	got := titles(r)
+	if !strings.Contains(got, "no traffic gets through") {
+		t.Fatalf("got: %s", got)
+	}
+	if strings.Contains(got, "No VPN or proxy detected") {
+		t.Fatalf("should not claim no VPN when one is running: %s", got)
+	}
+}

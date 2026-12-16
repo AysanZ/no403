@@ -32,6 +32,9 @@ type LocalProxy struct {
 	SOCKS  bool
 	Exit   Identity
 	Scheme string // preferred: "http" when supported
+	// Broken: the client is listening but no request gets through it (servers down, blocked, expired...).
+	Broken  bool
+	Failure ErrKind
 }
 
 func (p LocalProxy) URL() *url.URL {
@@ -74,9 +77,17 @@ func FindProxies(extra []int) []LocalProxy {
 					} else {
 						lp.SOCKS = true
 					}
+				} else if lp.Failure == "" && res.Err != nil {
+					lp.Failure = res.ErrKind
 				}
 			}
 			if !lp.HTTP && !lp.SOCKS {
+				// Something listens on a VPN client's port but nothing gets through:
+				// report it, because "client on, nothing works" is exactly when people need help.
+				lp.Broken = true
+				mu.Lock()
+				found = append(found, lp)
+				mu.Unlock()
 				return
 			}
 			lp.Scheme = "socks5"

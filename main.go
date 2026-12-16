@@ -105,7 +105,7 @@ func fixCmd(args []string) {
 		var best *probe.LocalProxy
 		for i := range found {
 			lp := &found[i]
-			if lp.Exit.Err != nil || lp.Exit.Iran() {
+			if lp.Broken || lp.Exit.Err != nil || lp.Exit.Iran() {
 				continue
 			}
 			if best == nil || (lp.HTTP && !best.HTTP) {

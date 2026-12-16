@@ -76,6 +76,9 @@ func pickProxy(ps []probe.LocalProxy) *probe.LocalProxy {
 		return s
 	}
 	for i := range ps {
+		if ps[i].Broken {
+			continue
+		}
 		if best == nil || score(ps[i]) > score(*best) {
 			best = &ps[i]
 		}
@@ -89,6 +92,19 @@ func (r *Report) add(sev int, title, why string, fix ...string) {
 
 func (r *Report) diagnose() {
 	v4ok, v6ok := r.V4.Err == nil, r.V6.Err == nil
+
+	// 0. A VPN client is running, but nothing gets through it.
+	for _, p := range r.Proxies {
+		if !p.Broken {
+			continue
+		}
+		r.add(2, fmt.Sprintf("%s is running on port %d, but no traffic gets through it", p.App, p.Port),
+			fmt.Sprintf("The client accepts connections, but every request through it fails (%s). The problem is between the client and its servers, not in your tools.", p.Failure),
+			"Run the client's server test (Hiddify: ping/URL test) and switch to a server that responds",
+			"Update the subscription. Servers and certificates change often",
+			"Check that the subscription hasn't expired or run out of data",
+			"Some relay servers only accept connections from Iranian IPs. On another network (Starlink, roaming), they refuse you")
+	}
 
 	// 1. IPv6 leak: the two families leave through different countries.
 	if v4ok && v6ok && r.V4.Country != r.V6.Country && (r.V4.Iran() || r.V6.Iran()) {
@@ -114,7 +130,7 @@ func (r *Report) diagnose() {
 				fmt.Sprintf("%s is running on port %d, but terminal tools don't read the system proxy setting. %s", r.Best.App, r.Best.Port, msg),
 				"rahyab fix          # points git, npm, pip, go, gradle and your shell at it",
 				"or switch your client to TUN / VPN mode so every app is tunneled")
-		} else {
+		} else if !r.anyBroken() {
 			r.add(2, "No VPN or proxy detected", msg,
 				"Start your VPN client, then run rahyab doctor again",
 				"Using a non-standard port? rahyab doctor --port 1234")
@@ -176,6 +192,15 @@ func (r *Report) diagnose() {
 	}
 }
 
+func (r *Report) anyBroken() bool {
+	for _, p := range r.Proxies {
+		if p.Broken {
+			return true
+		}
+	}
+	return false
+}
+
 func (r *Report) blocked(res []probe.Result, cat probe.Category) []string {
 	var out []string
 	for i, s := range probe.Services {
@@ -228,6 +253,10 @@ func (r *Report) Print() {
 		fmt.Println("  " + ui.Dim("none found on known ports (use --port to add yours)"))
 	}
 	for _, p := range r.Proxies {
+		if p.Broken {
+			fmt.Printf(" %s %s %s\n", ui.Red(ui.IconFail), ui.Pad(fmt.Sprintf("%-18s :%d", p.App, p.Port), 26), ui.Red("running, but nothing gets through ("+string(p.Failure)+")"))
+			continue
+		}
 		kinds := []string{}
 		if p.HTTP {
 			kinds = append(kinds, "http")
