@@ -204,3 +204,29 @@ func TestRealIranSystemProxy(t *testing.T) {
 		}
 	}
 }
+
+// Real test: the shell already had HTTPS_PROXY=http://127.0.0.1:12334/ set, but doctor still said
+// "terminal tools don't read the system proxy". It must only list the tools that are still missing.
+func TestShellAlreadyConfigured(t *testing.T) {
+	mci := probe.Identity{IP: "5.52.0.1", Country: "IR", CountryNm: "Iran"}
+	r := &Report{
+		V4: mci, V6: probe.Identity{Err: errString("x")},
+		Proxies: []probe.LocalProxy{{Port: 12334, App: "Hiddify", HTTP: true, Scheme: "http", Exit: hetzner}},
+		Tools: []probe.ToolConfig{
+			{Tool: "shell (env)", Installed: true, Proxy: "http://127.0.0.1:12334/"},
+			{Tool: "git", Installed: true, Proxy: "http://127.0.0.1:12334/"},
+			{Tool: "docker daemon", Installed: true},
+			{Tool: "gradle", Installed: true},
+		},
+		Direct: results(all(probe.Blocked)), ViaProxy: results(all(probe.OK)),
+	}
+	r.Best = pickProxy(r.Proxies)
+	r.diagnose()
+	got := titles(r)
+	if strings.Contains(got, "only for apps that use the system proxy") {
+		t.Fatalf("shell is configured; should not claim otherwise: %s", got)
+	}
+	if !strings.Contains(got, "Some tools ignore your proxy: docker daemon, gradle") {
+		t.Fatalf("should list remaining tools: %s", got)
+	}
+}

@@ -123,7 +123,10 @@ func (r *Report) diagnose() {
 	if !v4ok {
 		direct = r.V6
 	}
-	if direct.Err == nil && direct.Iran() {
+	// Seen in a real test: the shell already exported Hiddify's address. Then only some tools are missing.
+	shellOK := r.Best != nil && strings.Contains(r.toolProxy("shell (env)"), fmt.Sprintf(":%d", r.Best.Port))
+	iranDirect := direct.Err == nil && direct.Iran()
+	if iranDirect && !shellOK {
 		msg := "Without a proxy, everything leaves from an Iranian IP and sanctioned services return 403."
 		if r.Best != nil && !r.Best.Exit.Iran() {
 			r.add(2, "Your VPN works, but only for apps that use the system proxy",
@@ -138,14 +141,14 @@ func (r *Report) diagnose() {
 	}
 
 	// 3. Proxy is running but tools aren't using it.
-	if r.Best != nil && !(direct.Err == nil && direct.Iran()) {
+	if r.Best != nil && (!iranDirect || shellOK) {
 		var missing []string
 		for _, t := range r.Tools {
 			if t.Installed && t.Proxy == "" && t.Tool != "shell (env)" {
 				missing = append(missing, t.Tool)
 			}
 		}
-		if len(missing) > 0 && r.anyBetterViaProxy() {
+		if len(missing) > 0 && (shellOK || r.anyBetterViaProxy()) {
 			r.add(1, "Some tools ignore your proxy: "+strings.Join(missing, ", "),
 				"These tools don't read environment variables, so they go out directly and get blocked.",
 				"rahyab fix")
@@ -194,6 +197,15 @@ func (r *Report) diagnose() {
 				"Try another server or country")
 		}
 	}
+}
+
+func (r *Report) toolProxy(name string) string {
+	for _, t := range r.Tools {
+		if t.Tool == name {
+			return t.Proxy
+		}
+	}
+	return ""
 }
 
 func (r *Report) anyBroken() bool {
