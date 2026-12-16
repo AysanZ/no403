@@ -250,6 +250,11 @@ func upCmd(args []string) {
 
 	fmt.Printf("\n%s  %s via WARP, everything else via %s.\n", ui.Bold(ui.Green("Ready.")), s.scope(), upstreamName(s.up))
 	fmt.Println("Reload open browser tabs. In terminals opened earlier, run:  " + ui.Cyan(`eval "$(rahyab env)"`))
+	if eds := staleEditors(port); len(eds) > 0 {
+		fmt.Printf("\n%s %s started before rahyab, so its AI tools (Claude Code, Copilot...) still go out directly and get 403.\n",
+			ui.Yellow("!"), strings.Join(eds, ", "))
+		fmt.Println("  Quit it completely (all windows), then start it from a new terminal, e.g.:  " + ui.Cyan("code"))
+	}
 	fmt.Println(ui.Dim("Keep this running. Ctrl+C puts everything back."))
 
 	s.router.Log = logWARP()
