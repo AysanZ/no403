@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/AysanZ/rahyab/internal/probe"
-	"github.com/AysanZ/rahyab/internal/ui"
+	"github.com/AysanZ/no403/internal/probe"
+	"github.com/AysanZ/no403/internal/ui"
 )
 
 type Report struct {
@@ -59,7 +59,7 @@ func Run(extraPorts []int) *Report {
 	return r
 }
 
-// pickProxy prefers a running rahyab warp, then a proxy that exits outside Iran, then one that speaks
+// pickProxy prefers a running no403 warp, then a proxy that exits outside Iran, then one that speaks
 // HTTP (works with every tool).
 func pickProxy(ps []probe.LocalProxy) *probe.LocalProxy {
 	var best *probe.LocalProxy
@@ -74,8 +74,8 @@ func pickProxy(ps []probe.LocalProxy) *probe.LocalProxy {
 		if p.App != "custom" {
 			s++
 		}
-		// rahyab warp is layered on top of the user's client: when it's running, it's the setup they chose.
-		if p.App == "rahyab warp" && p.Exit.Err == nil {
+		// no403 warp is layered on top of the user's client: when it's running, it's the setup they chose.
+		if p.App == "no403 warp" && p.Exit.Err == nil {
 			s += 8
 		}
 		return s
@@ -136,13 +136,13 @@ func (r *Report) diagnose() {
 		if r.Best != nil && !r.Best.Exit.Iran() {
 			r.add(2, "Your VPN works, but only for apps that use the system proxy",
 				fmt.Sprintf("%s is running on port %d, but terminal tools don't read the system proxy setting. %s", r.Best.App, r.Best.Port, msg),
-				"rahyab up           # browser, terminal, git, gradle; Ctrl+C undoes it",
-				"rahyab fix          # terminal tools only, stays after you close it",
+				"no403 up           # browser, terminal, git, gradle; Ctrl+C undoes it",
+				"no403 fix          # terminal tools only, stays after you close it",
 				"or switch your client to TUN / VPN mode so every app is tunneled")
 		} else if !r.anyBroken() {
 			r.add(2, "No VPN or proxy detected", msg,
-				"Start your VPN client, then run rahyab doctor again",
-				"Using a non-standard port? rahyab doctor --port 1234")
+				"Start your VPN client, then run no403 doctor again",
+				"Using a non-standard port? no403 doctor --port 1234")
 		}
 	}
 
@@ -157,7 +157,7 @@ func (r *Report) diagnose() {
 		if len(missing) > 0 && (shellOK || r.anyBetterViaProxy()) {
 			r.add(1, "Some tools ignore your proxy: "+strings.Join(missing, ", "),
 				"These tools don't read environment variables, so they go out directly and get blocked.",
-				"rahyab fix")
+				"no403 fix")
 		}
 	}
 
@@ -186,14 +186,14 @@ func (r *Report) diagnose() {
 		}
 		r.add(sev, fmt.Sprintf("Exit IP %s is a datacenter IP (%s)", exit.IP, exit.Provider()), why,
 			"Chain Cloudflare WARP after your server, so services see a Cloudflare IP instead:",
-			"  rahyab up         # browser + terminal, Google via WARP; Ctrl+C undoes it",
+			"  no403 up         # browser + terminal, Google via WARP; Ctrl+C undoes it",
 			"  or in Hiddify: Settings → WARP → enable, detour \"WARP over proxy\" (labels vary by version)",
 			"Or move to a server from a smaller, less-known hosting provider")
 	} else if len(blockedAI) > 0 {
 		r.add(2, strings.Join(blockedAI, ", ")+" refused you",
 			fmt.Sprintf("Through %s you appear as %s, and these services don't serve that location.", via, place(exit)),
 			"Switch to a server in a supported country (EU or US)",
-			"or chain Cloudflare WARP after your server: rahyab up")
+			"or chain Cloudflare WARP after your server: no403 up")
 	}
 
 	// 6. Dev services blocked even through the proxy.
@@ -260,7 +260,7 @@ func place(id probe.Identity) string {
 // ---------- rendering ----------
 
 func (r *Report) Print() {
-	fmt.Println(ui.Bold("rahyab doctor") + ui.Dim("  ·  "+time.Now().Format("2006-01-02 15:04")))
+	fmt.Println(ui.Bold("no403 doctor") + ui.Dim("  ·  "+time.Now().Format("2006-01-02 15:04")))
 
 	ui.Header("How the internet sees you")
 	idLine("IPv4", r.V4)

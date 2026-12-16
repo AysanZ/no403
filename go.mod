@@ -1,4 +1,4 @@
-module github.com/AysanZ/rahyab
+module github.com/AysanZ/no403
 
 go 1.27.5
 

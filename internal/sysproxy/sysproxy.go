@@ -1,6 +1,6 @@
-// Package sysproxy points the desktop's system proxy (what browsers use) at rahyab, and puts it back.
+// Package sysproxy points the desktop's system proxy (what browsers use) at no403, and puts it back.
 // The previous settings are saved to disk before any change, so a crash or power cut can't leave
-// the system pointing at a dead port: the next `rahyab up` or `rahyab down` restores them.
+// the system pointing at a dead port: the next `no403 up` or `no403 down` restores them.
 package sysproxy
 
 import (
@@ -22,7 +22,7 @@ var ErrUnsupported = errors.New("system proxy: unsupported desktop")
 
 const schema = "org.gnome.system.proxy" // GNOME, Cinnamon, Budgie, Unity, MATE-with-gsettings
 
-// Saved is the desktop's proxy configuration before rahyab touched it.
+// Saved is the desktop's proxy configuration before no403 touched it.
 type Saved struct {
 	Values map[string]string `json:"values"` // "schema key" -> gsettings value as printed
 }
@@ -36,7 +36,7 @@ var keys = []string{
 
 func statePath() string {
 	d, _ := os.UserConfigDir()
-	return filepath.Join(d, "rahyab", "sysproxy.json")
+	return filepath.Join(d, "no403", "sysproxy.json")
 }
 
 func Supported() bool {
@@ -72,7 +72,7 @@ func Port() (int, bool) {
 }
 
 // Apply saves the current settings (unless a save already exists from an unfinished session)
-// and points HTTP and HTTPS at host:port. SOCKS is cleared: browsers may prefer it, and rahyab
+// and points HTTP and HTTPS at host:port. SOCKS is cleared: browsers may prefer it, and no403
 // serves HTTP only.
 func Apply(host string, port int) error {
 	if !Supported() {

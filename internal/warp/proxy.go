@@ -23,7 +23,7 @@ import (
 var DefaultDomains = []string{
 	"google.com", "googleapis.com", "gstatic.com", "googleusercontent.com", "ggpht.com",
 	"googlevideo.com", "google.dev", "withgoogle.com", "googlesyndication.com", "gvt1.com", "gvt2.com",
-	"cloudflare.com", // lets `rahyab doctor` see the WARP exit through this proxy
+	"cloudflare.com", // lets `no403 doctor` see the WARP exit through this proxy
 }
 
 type Tunnel struct {
@@ -195,7 +195,7 @@ func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 	// Plain HTTP (absolute-form request).
 	if req.URL.Host == "" {
-		http.Error(w, "rahyab warp is a proxy", http.StatusBadRequest)
+		http.Error(w, "no403 warp is a proxy", http.StatusBadRequest)
 		return
 	}
 	tr := &http.Transport{DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) { return r.dial(ctx, addr) }}

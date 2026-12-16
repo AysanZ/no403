@@ -82,7 +82,7 @@ func Get(c *http.Client, method, rawURL string, body io.Reader, header map[strin
 	if err != nil {
 		return Response{Err: err, ErrKind: ErrOther}
 	}
-	req.Header.Set("User-Agent", "rahyab/0.1 (+https://github.com/AysanZ/rahyab)")
+	req.Header.Set("User-Agent", "no403/0.1 (+https://github.com/AysanZ/no403)")
 	for k, v := range header {
 		req.Header.Set(k, v)
 	}

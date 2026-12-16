@@ -22,7 +22,7 @@ var knownPorts = map[int]string{
 	7890: "Clash", 7891: "Clash", 7897: "Clash Verge",
 	1080: "SOCKS", 8118: "Privoxy", 9050: "Tor", 9150: "Tor Browser",
 	20170: "v2rayA", 20171: "v2rayA", 20172: "v2rayA",
-	12335: "rahyab warp",
+	12335: "no403 warp",
 }
 
 // LocalProxy is a proxy listening on this machine that actually forwards traffic.

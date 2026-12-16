@@ -1,4 +1,4 @@
-// rahyab (رهیاب): finds out why your dev tools can't reach the internet from Iran, and fixes it.
+// no403 (no403): finds out why your dev tools can't reach the internet from Iran, and fixes it.
 package main
 
 import (
@@ -9,37 +9,40 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/AysanZ/rahyab/internal/doctor"
-	"github.com/AysanZ/rahyab/internal/fix"
-	"github.com/AysanZ/rahyab/internal/probe"
-	"github.com/AysanZ/rahyab/internal/ui"
+	"github.com/AysanZ/no403/internal/doctor"
+	"github.com/AysanZ/no403/internal/fix"
+	"github.com/AysanZ/no403/internal/probe"
+	"github.com/AysanZ/no403/internal/ui"
 )
 
 var version = "0.1.0-dev"
 
-const usage = `rahyab: why can't my tools reach the internet, and how do I fix it?
+const usage = `no403: why can't my tools reach the internet, and how do I fix it?
 
 Usage:
-  rahyab up                        one command: browser, terminal, git and gradle go through your
+  no403                           same as: no403 up
+  no403 up                        one command: browser, terminal, git and gradle go through your
                                    VPN client, Google through WARP. Ctrl+C puts everything back.
-  rahyab down                      put everything back (after a crash or power cut)
+  no403 down                      put everything back (after a crash or power cut)
 
-  rahyab doctor [--port N]...      diagnose: exit IP, leaks, DNS, local VPN clients, 12 services
-  rahyab fix [--proxy URL]         point git, npm, pip, go, gradle and your shell at your VPN client
+  no403 doctor [--port N]...      diagnose: exit IP, leaks, DNS, local VPN clients, 12 services
+  no403 fix [--proxy URL]         point git, npm, pip, go, gradle and your shell at your VPN client
              [--dry-run] [--force]
-  rahyab restore                   undo everything fix changed
-  rahyab warp [--all] [--domain D]  local proxy on :12335 that sends Gemini (or --all) through
+  no403 restore                   undo everything fix changed
+  no403 warp [--all] [--domain D]  local proxy on :12335 that sends Gemini (or --all) through
              [--via URL] [--direct]  Cloudflare WARP, chained inside your VPN client
-  rahyab env [--unset]             print exports for this shell: eval "$(rahyab env)"
-  rahyab version
+  no403 run CMD [ARGS...]         start a program with the proxy set, e.g. no403 run code
+  no403 env [--unset]             print exports for this shell: eval "$(no403 env)"
+  no403 version
 
 Optional: set GEMINI_API_KEY to test the Gemini API for real.
 `
 
 func main() {
+	migrateLegacy()
 	if len(os.Args) < 2 {
-		fmt.Print(usage)
-		os.Exit(2)
+		upCmd(nil)
+		return
 	}
 	cmd, args := os.Args[1], os.Args[2:]
 	switch cmd {
@@ -51,6 +54,8 @@ func main() {
 		must(fix.Restore(true))
 	case "env":
 		envCmd(args)
+	case "run":
+		runCmd(args)
 	case "warp":
 		warpCmd(args)
 	case "up":
@@ -58,7 +63,7 @@ func main() {
 	case "down":
 		downCmd(args)
 	case "version", "--version", "-v":
-		fmt.Println("rahyab", version)
+		fmt.Println("no403", version)
 	case "help", "--help", "-h":
 		fmt.Print(usage)
 	default:
@@ -160,7 +165,7 @@ func envCmd(args []string) {
 	}
 	p, ok := fix.CurrentProxy()
 	if !ok {
-		fmt.Fprintln(os.Stderr, "rahyab: not configured, run `rahyab fix` first")
+		fmt.Fprintln(os.Stderr, "no403: not configured, run `no403 fix` first")
 		os.Exit(1)
 	}
 	fmt.Print(fix.EnvScript(p))
@@ -173,6 +178,6 @@ func must(err error) {
 }
 
 func fail(msg string) {
-	fmt.Fprintln(os.Stderr, ui.Red("rahyab: ")+msg)
+	fmt.Fprintln(os.Stderr, ui.Red("no403: ")+msg)
 	os.Exit(1)
 }

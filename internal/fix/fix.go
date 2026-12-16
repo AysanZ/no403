@@ -1,5 +1,5 @@
 // Package fix points terminal tools at a local proxy, and undoes it.
-// Every change is recorded in ~/.config/rahyab/state.json so `restore` is exact.
+// Every change is recorded in ~/.config/no403/state.json so `restore` is exact.
 package fix
 
 import (
@@ -12,12 +12,12 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/AysanZ/rahyab/internal/ui"
+	"github.com/AysanZ/no403/internal/ui"
 )
 
 const (
-	beginMark = "# >>> rahyab >>>"
-	endMark   = "# <<< rahyab <<<"
+	beginMark = "# >>> no403 >>>"
+	endMark   = "# <<< no403 <<<"
 	noProxy   = "localhost,127.0.0.1,::1,.local,.ir"
 )
 
@@ -26,12 +26,12 @@ type State struct {
 	GitPrev    *string  `json:"git_prev,omitempty"` // nil: was unset
 	GitSet     bool     `json:"git_set"`
 	BlockFiles []string `json:"block_files"` // files that received a marked block
-	OwnFiles   []string `json:"own_files"`   // files rahyab created
+	OwnFiles   []string `json:"own_files"`   // files no403 created
 }
 
 func configDir() string {
 	d, _ := os.UserConfigDir()
-	return filepath.Join(d, "rahyab")
+	return filepath.Join(d, "no403")
 }
 func statePath() string { return filepath.Join(configDir(), "state.json") }
 func home() string      { h, _ := os.UserHomeDir(); return h }
@@ -58,7 +58,7 @@ func sayln(a ...any) {
 	}
 }
 
-// ApplyQuiet is Apply without output, for `rahyab up`.
+// ApplyQuiet is Apply without output, for `no403 up`.
 func ApplyQuiet(p *url.URL) error {
 	quiet = true
 	defer func() { quiet = false }()
@@ -113,7 +113,7 @@ func Apply(p *url.URL, dryRun bool) error {
 		step(true, "shell: ~/"+rc+"  (curl, npm, pnpm, yarn, pip, go, cargo, claude)")
 	}
 	if fishDir := filepath.Join(home(), ".config", "fish", "conf.d"); dirExists(fishDir) {
-		f := filepath.Join(fishDir, "rahyab.fish")
+		f := filepath.Join(fishDir, "no403.fish")
 		if !dryRun {
 			if err := os.WriteFile(f, []byte(fishScript(p)), 0o644); err != nil {
 				return err
@@ -177,8 +177,8 @@ func Apply(p *url.URL, dryRun bool) error {
 		}
 	}
 
-	say("\nNew terminals are set. For this one, run:\n  %s\n", ui.Cyan(`eval "$(rahyab env)"`))
-	say("Undo everything with: %s\n\n", ui.Cyan("rahyab restore"))
+	say("\nNew terminals are set. For this one, run:\n  %s\n", ui.Cyan(`eval "$(no403 env)"`))
+	say("Undo everything with: %s\n\n", ui.Cyan("no403 restore"))
 	return nil
 }
 
@@ -216,9 +216,9 @@ func Restore(verbose bool) error {
 	if verbose {
 		if _, err := exec.LookPath("docker"); err == nil && runtime.GOOS == "linux" {
 			fmt.Printf("  %s if you configured docker, remove it with:\n      %s\n", ui.Yellow(ui.IconWarn),
-				ui.Cyan("sudo rm /etc/systemd/system/docker.service.d/rahyab-proxy.conf && sudo systemctl daemon-reload && sudo systemctl restart docker"))
+				ui.Cyan("sudo rm /etc/systemd/system/docker.service.d/no403-proxy.conf && sudo systemctl daemon-reload && sudo systemctl restart docker"))
 		}
-		fmt.Printf("\nDone. In this terminal also run: %s\n\n", ui.Cyan(`eval "$(rahyab env --unset)"`))
+		fmt.Printf("\nDone. In this terminal also run: %s\n\n", ui.Cyan(`eval "$(no403 env --unset)"`))
 	}
 	return nil
 }
@@ -227,7 +227,7 @@ func Restore(verbose bool) error {
 func EnvScript(p *url.URL) string {
 	u := p.String()
 	var b strings.Builder
-	b.WriteString("# written by rahyab — remove with `rahyab restore`\n")
+	b.WriteString("# written by no403 — remove with `no403 restore`\n")
 	for _, k := range []string{"http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"} {
 		fmt.Fprintf(&b, "export %s=%q\n", k, u)
 	}
@@ -265,12 +265,12 @@ func dockerCommands(p *url.URL) []string {
 	conf := fmt.Sprintf(`[Service]\nEnvironment="HTTP_PROXY=%s" "HTTPS_PROXY=%s" "NO_PROXY=localhost,127.0.0.1"\n`, p, p)
 	return []string{
 		"sudo mkdir -p /etc/systemd/system/docker.service.d",
-		fmt.Sprintf("printf '%s' | sudo tee /etc/systemd/system/docker.service.d/rahyab-proxy.conf", conf),
+		fmt.Sprintf("printf '%s' | sudo tee /etc/systemd/system/docker.service.d/no403-proxy.conf", conf),
 		"sudo systemctl daemon-reload && sudo systemctl restart docker",
 	}
 }
 
-// addBlock writes `content` between rahyab markers, replacing any existing block.
+// addBlock writes `content` between no403 markers, replacing any existing block.
 func addBlock(path, content string) error {
 	old, err := os.ReadFile(path)
 	if err != nil && !os.IsNotExist(err) {
@@ -295,21 +295,31 @@ func removeBlock(path string) error {
 	return os.WriteFile(path, []byte(stripBlock(string(old))), 0o644)
 }
 
+// legacyMarks are block markers from the project's earlier name, cleaned up too.
+var legacyMarks = [][2]string{{"# >>> rahyab >>>", "# <<< rahyab <<<"}}
+
 func stripBlock(s string) string {
+	for _, m := range append([][2]string{{beginMark, endMark}}, legacyMarks...) {
+		s = stripMarked(s, m[0], m[1])
+	}
+	return s
+}
+
+func stripMarked(s, begin, end string) string {
 	for {
-		i := strings.Index(s, beginMark)
+		i := strings.Index(s, begin)
 		if i < 0 {
 			return s
 		}
-		j := strings.Index(s[i:], endMark)
+		j := strings.Index(s[i:], end)
 		if j < 0 {
 			return s
 		}
-		end := i + j + len(endMark)
-		if end < len(s) && s[end] == '\n' {
-			end++
+		e := i + j + len(end)
+		if e < len(s) && s[e] == '\n' {
+			e++
 		}
-		s = s[:i] + s[end:]
+		s = s[:i] + s[e:]
 	}
 }
 

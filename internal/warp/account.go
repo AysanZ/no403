@@ -18,7 +18,7 @@ import (
 	"golang.org/x/crypto/curve25519"
 )
 
-// Account is a free WARP device registration. Stored in ~/.config/rahyab/warp.json (mode 0600).
+// Account is a free WARP device registration. Stored in ~/.config/no403/warp.json (mode 0600).
 type Account struct {
 	PrivateKey string `json:"private_key"` // base64
 	PeerKey    string `json:"peer_public_key"`
@@ -38,7 +38,7 @@ const (
 
 func accountPath() string {
 	d, _ := os.UserConfigDir()
-	return filepath.Join(d, "rahyab", "warp.json")
+	return filepath.Join(d, "no403", "warp.json")
 }
 
 // LoadOrRegister reuses a saved account or registers a new one. `client` lets registration go through a proxy.

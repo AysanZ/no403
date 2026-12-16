@@ -12,11 +12,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/AysanZ/rahyab/internal/fix"
-	"github.com/AysanZ/rahyab/internal/probe"
-	"github.com/AysanZ/rahyab/internal/sysproxy"
-	"github.com/AysanZ/rahyab/internal/ui"
-	"github.com/AysanZ/rahyab/internal/warp"
+	"github.com/AysanZ/no403/internal/fix"
+	"github.com/AysanZ/no403/internal/probe"
+	"github.com/AysanZ/no403/internal/sysproxy"
+	"github.com/AysanZ/no403/internal/ui"
+	"github.com/AysanZ/no403/internal/warp"
 )
 
 type strs []string
@@ -72,7 +72,7 @@ func startWarp(o *warpOpts) *warpSession {
 	default:
 		fmt.Fprintln(os.Stderr, ui.Dim("Looking for your VPN client..."))
 		for _, lp := range probe.FindProxies(nil) {
-			if lp.Broken || lp.Exit.Err != nil || lp.Exit.Iran() || lp.App == "rahyab warp" {
+			if lp.Broken || lp.Exit.Err != nil || lp.Exit.Iran() || lp.App == "no403 warp" {
 				continue
 			}
 			if lp.HTTP && httpUp == nil {
@@ -137,7 +137,7 @@ func startWarp(o *warpOpts) *warpSession {
 }
 
 // listenFree binds the proxy port before anything else. If the default port is taken (often by a
-// `rahyab warp` left running in another terminal) it moves to the next free one.
+// `no403 warp` left running in another terminal) it moves to the next free one.
 func listenFree(o *warpOpts) net.Listener {
 	ln, err := net.Listen("tcp", o.listen)
 	if err == nil {
@@ -149,7 +149,7 @@ func listenFree(o *warpOpts) net.Listener {
 	for port := 12336; port < 12350; port++ {
 		addr := fmt.Sprintf("127.0.0.1:%d", port)
 		if ln, err := net.Listen("tcp", addr); err == nil {
-			fmt.Printf("%s port 12335 is busy (another rahyab warp still running?), using %d\n", ui.Yellow(ui.IconWarn), port)
+			fmt.Printf("%s port 12335 is busy (another no403 warp still running?), using %d\n", ui.Yellow(ui.IconWarn), port)
 			o.listen = addr
 			return ln
 		}
@@ -193,7 +193,7 @@ func warpCmd(args []string) {
 	defer s.close()
 	p := s.proxyURL()
 	fmt.Printf("\nProxy ready on %s: %s via WARP, the rest via %s.\n", ui.Bold(p.String()), s.scope(), upstreamName(s.up))
-	fmt.Printf("Use it everywhere instead: %s\n", ui.Cyan("rahyab up"))
+	fmt.Printf("Use it everywhere instead: %s\n", ui.Cyan("no403 up"))
 	fmt.Println(ui.Dim("Ctrl+C to stop."))
 	s.router.Log = logWARP()
 	waitForSignal()
@@ -219,7 +219,7 @@ func upCmd(args []string) {
 	cleanup := func() {
 		fmt.Println("\nPutting everything back...")
 		if ok, err := sysproxy.Restore(); err != nil {
-			fmt.Printf("  %s system proxy: %v (run: rahyab down)\n", ui.Red(ui.IconFail), err)
+			fmt.Printf("  %s system proxy: %v (run: no403 down)\n", ui.Red(ui.IconFail), err)
 		} else if ok {
 			fmt.Printf("  %s system proxy restored\n", ui.Green(ui.IconOK))
 		}
@@ -249,11 +249,11 @@ func upCmd(args []string) {
 	fmt.Printf("%s new terminals, git, gradle → %s\n", ui.Green(ui.IconOK), p.Host)
 
 	fmt.Printf("\n%s  %s via WARP, everything else via %s.\n", ui.Bold(ui.Green("Ready.")), s.scope(), upstreamName(s.up))
-	fmt.Println("Reload open browser tabs. In terminals opened earlier, run:  " + ui.Cyan(`eval "$(rahyab env)"`))
+	fmt.Println("Reload open browser tabs. In terminals opened earlier, run:  " + ui.Cyan(`eval "$(no403 env)"`))
 	if eds := staleEditors(port); len(eds) > 0 {
-		fmt.Printf("\n%s %s started before rahyab, so its AI tools (Claude Code, Copilot...) still go out directly and get 403.\n",
+		fmt.Printf("\n%s %s started before no403, so its AI tools (Claude Code, Copilot...) still go out directly and get 403.\n",
 			ui.Yellow("!"), strings.Join(eds, ", "))
-		fmt.Println("  Quit it completely (all windows), then start it from a new terminal, e.g.:  " + ui.Cyan("code"))
+		fmt.Println("  Quit it completely (all windows), then start it with:  " + ui.Cyan("no403 run code"))
 	}
 	fmt.Println(ui.Dim("Keep this running. Ctrl+C puts everything back."))
 
@@ -277,7 +277,7 @@ func keepSystemProxy(port int, stop chan struct{}) {
 		case <-t.C:
 			if cur, manual := sysproxy.Port(); manual && cur != port && cur != 0 {
 				if sysproxy.Apply("127.0.0.1", port) == nil {
-					fmt.Printf("  %s your VPN client reset the system proxy; pointed it back at rahyab\n", ui.Dim(ui.IconInfo))
+					fmt.Printf("  %s your VPN client reset the system proxy; pointed it back at no403\n", ui.Dim(ui.IconInfo))
 				}
 			}
 		}

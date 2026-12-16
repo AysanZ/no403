@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/AysanZ/rahyab/internal/probe"
+	"github.com/AysanZ/no403/internal/probe"
 )
 
 func results(status func(probe.Service) probe.Status) []probe.Result {
@@ -231,11 +231,11 @@ func TestShellAlreadyConfigured(t *testing.T) {
 	}
 }
 
-// Real test: Hiddify (Hetzner) and rahyab warp both running. doctor tested through Hiddify and
+// Real test: Hiddify (Hetzner) and no403 warp both running. doctor tested through Hiddify and
 // recommended starting warp. It must test through warp and drop the datacenter warning.
 func TestPrefersRunningWarp(t *testing.T) {
 	hiddify := probe.LocalProxy{Port: 12334, App: "Hiddify", HTTP: true, SOCKS: true, Scheme: "http", Exit: hetzner}
-	w := probe.LocalProxy{Port: 12335, App: "rahyab warp", HTTP: true, Scheme: "http", Exit: warp}
+	w := probe.LocalProxy{Port: 12335, App: "no403 warp", HTTP: true, Scheme: "http", Exit: warp}
 	r := &Report{
 		V4: iran, V6: probe.Identity{Err: errString("x")},
 		Proxies: []probe.LocalProxy{hiddify, w},
@@ -244,7 +244,7 @@ func TestPrefersRunningWarp(t *testing.T) {
 	}
 	r.Best = pickProxy(r.Proxies)
 	if r.Best.Port != 12335 {
-		t.Fatalf("picked %d, want rahyab warp", r.Best.Port)
+		t.Fatalf("picked %d, want no403 warp", r.Best.Port)
 	}
 	r.diagnose()
 	if strings.Contains(titles(r), "datacenter") {

@@ -146,7 +146,7 @@ func gemini(r Route) Result {
 		key = os.Getenv("GOOGLE_API_KEY")
 	}
 	if key == "" {
-		res := Get(c, "GET", "https://generativelanguage.googleapis.com/v1beta/models?key=rahyab-probe", nil, nil)
+		res := Get(c, "GET", "https://generativelanguage.googleapis.com/v1beta/models?key=no403-probe", nil, nil)
 		out := judge(res, []int{400}, regionPhrases)
 		if out.Status == OK {
 			out.Status, out.Detail = Unknown, "set GEMINI_API_KEY for a full check"
