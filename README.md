@@ -8,16 +8,7 @@
 
 </div>
 
-```
-$ no403
-✔ VPN client found on 127.0.0.1:12334
-✔ WARP is up: Google now sees 2a09:bac5:2809:1c82::2d7:4c (DE, Cloudflare)
-✔ system proxy → 127.0.0.1:12335 (browsers, desktop apps)
-✔ new terminals, editors, git, gradle → 127.0.0.1:12335
-
-Ready.  Google (Gemini, AI Studio, Play Console...) via WARP, everything else via 127.0.0.1:12334.
-Keep this running. Ctrl+C puts everything back.
-```
+<p align="center"><img src="assets/demo.gif" alt="Connect your VPN client, run no403, reopen your editor: Claude Code and Gemini work. Ctrl+C restores everything." width="900"></p>
 
 Connect your VPN client, run `no403`, and your browser, terminal, git and Gradle all work. Gemini stops saying "not available in your country". Press Ctrl+C and everything goes back to how it was.
 
